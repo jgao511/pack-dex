@@ -5,6 +5,7 @@ import {
   createTutorialPack,
   getCommunityStatItems,
   getTutorialSets,
+  getTutorialShowcaseCards,
   hasCompletedMobileOnboarding,
   isMobileOnboardingEligible,
   markMobileOnboardingComplete,
@@ -32,6 +33,15 @@ function memoryStorage() {
 test("tutorial choices derive the newest released set and include 151 and Prismatic Evolutions", () => {
   const choices = getTutorialSets(new Date("2026-07-26T12:00:00Z"));
   assert.deepEqual(choices.map((set) => set.id), ["pitch-black", "151", "prismatic-evolutions"]);
+});
+
+test("new and curated tutorial choices show real cards from their own set", () => {
+  const choices = getTutorialSets(new Date("2026-12-24T12:00:00Z"));
+  for (const set of choices) {
+    const cards = getTutorialShowcaseCards(set);
+    assert.equal(cards.length, 3, set.id);
+    assert.ok(cards.every((card) => card.image && set.cards.includes(card)), set.id);
+  }
 });
 
 test("each tutorial pack keeps its valid normal slots and guarantees a curated mid-tier hit", () => {

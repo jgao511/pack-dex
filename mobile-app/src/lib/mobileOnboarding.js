@@ -307,6 +307,12 @@ export function createTutorialPack(set, deviceId = getOnboardingDeviceId()) {
 
 export function getTutorialShowcaseCards(set) {
   const ids = TUTORIAL_SHOWCASE_POOLS[set?.id] || [];
+  // New releases may be selectable before their curated showcase is added.
+  if (!ids.length) {
+    return (set?.cards || [])
+      .filter((card) => card.image && card.rarity === "Special Illustration Rare")
+      .slice(0, 3);
+  }
   const byId = new Map((set?.cards || []).map((card) => [String(card.id), card]));
   return ids.map((id) => byId.get(id)).filter(Boolean);
 }

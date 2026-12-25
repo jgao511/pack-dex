@@ -286,6 +286,12 @@
   .onboarding-real-explore { height: 100%; }
   .onboarding-layer .onboarding-community { overflow-y: auto !important; }
   .onboarding-community-copy { flex: 0 0 auto; }
+  .onboarding-community .onboarding-conveyor {
+    flex: 1 1 auto;
+    min-height: 164px;
+  }
+  .onboarding-community-copy h1,
+  .onboarding-copy h1 { text-wrap: balance; }
   .onboarding-welcome {
     display: grid;
     grid-template-rows: auto minmax(min-content, 1fr) auto;
