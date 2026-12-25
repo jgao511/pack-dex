@@ -22,6 +22,12 @@
 /mobile-app/404.html
   Cache-Control: no-store, max-age=0, must-revalidate
 
+/desktop
+  X-Robots-Tag: noindex, follow
+
+/desktop/*
+  X-Robots-Tag: noindex, follow
+
 /collection
   X-Robots-Tag: noindex, follow
 

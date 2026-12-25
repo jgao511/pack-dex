@@ -12,9 +12,8 @@ import {
   setPendingMobileBootstrapTab,
 } from "./lib/mobileBootstrapIntent.js";
 import { getInitialMobileTab } from "./lib/mobileRouting.js";
-import { isMobileOnboardingComplete } from "./lib/mobileOnboardingBootstrap.js";
+import { isMobileOnboardingEligible } from "./lib/mobileOnboardingBootstrap.js";
 import { normalizeCanonicalProductionLocation } from "../../src/utils/authRedirects.js";
-import { isLikelyMobileVisitor } from "../../src/welcomeEntry.js";
 import "./App.css";
 
 const perf = window.__packdexPerformance || (window.__packdexPerformance = {});
@@ -65,18 +64,6 @@ function scheduleServiceWorkerRegistration() {
     });
   if ("requestIdleCallback" in window) window.requestIdleCallback(run, { timeout: 2500 });
   else window.setTimeout(run, 800);
-}
-
-function isReturningOrDesktopGuest() {
-  const search = new URLSearchParams(window.location.search);
-  if (search.get("desktop") === "1") return true;
-  if (isMobileOnboardingComplete()) return true;
-  return !isLikelyMobileVisitor({
-    userAgent: navigator.userAgent,
-    userAgentMobile: navigator.userAgentData?.mobile,
-    coarsePointer: window.matchMedia?.("(pointer: coarse)")?.matches,
-    viewportWidth: window.innerWidth,
-  });
 }
 
 function MobilePostCommit() {
@@ -131,8 +118,7 @@ async function renderRoute(root) {
   }
 
   const initialTab = getInitialMobileTab();
-  const isReturningVisitor = !isOnboardingDevRoute && isReturningOrDesktopGuest();
-  const bootstrapOnboardingRequired = !isReturningVisitor;
+  const bootstrapOnboardingRequired = isOnboardingDevRoute || isMobileOnboardingEligible();
   const bootstrapMode = bootstrapOnboardingRequired
     ? "onboarding"
     : initialTab === "open"

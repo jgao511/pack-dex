@@ -107,7 +107,6 @@ import {
   getTutorialSets,
   hasGuestTutorialBeenApplied,
   hasCompletedMobileOnboarding,
-  isMobileOnboardingEligible,
   isOnboardingTestMode,
   loadAccountOnboardingVersion,
   markMobileOnboardingComplete,
@@ -2741,10 +2740,7 @@ function MobileApp({
   bootstrapOnboardingRequired = false,
 }) {
   const onboardingTestMode = useMemo(() => isOnboardingTestMode(), []);
-  const mobileOnboardingEligible = useMemo(
-    () => bootstrapOnboardingRequired || isMobileOnboardingEligible(),
-    [bootstrapOnboardingRequired]
-  );
+  const mobileOnboardingEligible = bootstrapOnboardingRequired || onboardingTestMode;
   const tutorialSets = useMemo(() => getTutorialSets(), []);
   const onboardingDevRequestedStep = useMemo(() => getOnboardingDevStartStep(), []);
   const onboardingDevStartStep = onboardingDevRequestedStep === "summary"
@@ -2797,7 +2793,7 @@ function MobileApp({
   const [loadingMessage, setLoadingMessage] = useState("");
   const [startupPhase, setStartupPhase] = useState("loading");
   const [onboardingStep, setOnboardingStep] = useState(() => {
-    if (!mobileOnboardingEligible && !onboardingTestMode) return "";
+    if (!mobileOnboardingEligible) return "";
     if (!onboardingTestMode && hasCompletedMobileOnboarding()) return "";
     return initialOnboardingState?.step || "welcome";
   });
@@ -3128,7 +3124,6 @@ function MobileApp({
   }
 
   function replayOnboarding() {
-    if (!mobileOnboardingEligible && !onboardingTestMode) return;
     skipOnboardingInProgressRef.current = false;
     manualOnboardingReplayRef.current = true;
     resetMobileOnboarding();
@@ -5204,7 +5199,7 @@ function MobileApp({
               welcomeRewardStatus={displayedWelcomeRewardStatus}
               onboardingSyncError={onboardingSyncError}
               onRetryOnboarding={() => finishAccountOnboarding(user)}
-              onReplayOnboarding={mobileOnboardingEligible ? replayOnboarding : null}
+              onReplayOnboarding={replayOnboarding}
               onOpenWelcomeReward={() => {
                 setWelcomeRewardError("");
                 setSelectedWelcomeRewardSetId(WELCOME_REWARD_CHOICES[0]?.setId || "");

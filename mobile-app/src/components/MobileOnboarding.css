@@ -275,3 +275,25 @@
 @media(prefers-reduced-motion:reduce){
   .onboarding-conveyor .card-composition-2,.onboarding-conveyor .card-composition-3,.onboarding-conveyor .card-composition-5{transform:none}
 }
+
+/* Above phone width the app is framed and capped at 900px, even on tall displays. */
+@media (min-width: 431px) {
+  .onboarding-layer .onboarding-page {
+    height: 100%;
+    min-height: 0 !important;
+    max-height: 100% !important;
+  }
+  .onboarding-real-explore { height: 100%; }
+  .onboarding-layer .onboarding-community { overflow-y: auto !important; }
+  .onboarding-community-copy { flex: 0 0 auto; }
+  .onboarding-welcome {
+    display: grid;
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+    row-gap: 12px;
+  }
+  .onboarding-welcome .onboarding-card-showcase { min-height: 0; }
+  .onboarding-welcome .onboarding-card-fan { height: clamp(192px, 32dvh, 320px); }
+  .onboarding-welcome .onboarding-card-fan img { width: clamp(108px, 18dvh, 165px); }
+  .onboarding-copy h1 { font-size: clamp(1.8rem, 4.6dvh, 2.45rem); }
+  .onboarding-copy .primary-action { margin-top: 16px; }
+}

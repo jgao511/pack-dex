@@ -134,17 +134,15 @@ test("bottom-tab intent is retained if the heavy controller replaces the button 
   assert.equal(consumePendingMobileBootstrapTab(fakeWindow), "");
 });
 
-test("first-time phone startup preserves the real onboarding entry instead of bypassing it", async () => {
+test("first-time startup uses the same onboarding decision on every screen size", async () => {
   const [main, bootstrap, app] = await Promise.all([
     read("../mobile-app/src/main.jsx"),
     read("../mobile-app/src/MobileBootstrap.jsx"),
     read("../mobile-app/src/App.jsx"),
   ]);
 
-  assert.match(main, /isMobileOnboardingComplete\(\)/);
-  assert.match(main, /isLikelyMobileVisitor/);
-  assert.doesNotMatch(main, /window\.innerWidth <= 768/);
-  assert.match(main, /const bootstrapOnboardingRequired = !isReturningVisitor/);
+  assert.doesNotMatch(main, /isLikelyMobileVisitor|navigator\.userAgent|window\.innerWidth/);
+  assert.match(main, /const bootstrapOnboardingRequired = isOnboardingDevRoute \|\| isMobileOnboardingEligible\(\)/);
   assert.match(main, /const bootstrapMode = bootstrapOnboardingRequired/);
   assert.match(main, /<MobileBootstrap mode=\{bootstrapMode\}/);
   assert.match(main, /bootstrapOnboardingRequired=\{bootstrapOnboardingRequired\}/);
@@ -156,7 +154,7 @@ test("first-time phone startup preserves the real onboarding entry instead of by
   assert.match(bootstrap, /savedState && !resumableStep/);
   assert.match(bootstrap, /<MobileTabBootstrap tab="open" \/>/);
   assert.match(app, /const isOnboardingActive = Boolean\(onboardingStep\);/);
-  assert.match(app, /bootstrapOnboardingRequired \|\| isMobileOnboardingEligible\(\)/);
+  assert.match(app, /const mobileOnboardingEligible = bootstrapOnboardingRequired \|\| onboardingTestMode/);
   assert.match(app, /\{!isOnboardingActive && \([\s\S]*?<OpenSetSelector/);
   assert.doesNotMatch(app, /Boolean\(onboardingStep\) && authValidationState !== "validating"/);
 });

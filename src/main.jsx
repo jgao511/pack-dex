@@ -49,7 +49,8 @@ function schedulePackDexServiceWorker() {
 const pathname = window.location.pathname || "/";
 const normalizedPath = normalizeEntryPath(pathname);
 const userAgent = window.navigator.userAgent;
-const isMobileVisitor = !isLikelyCrawlerVisitor({ userAgent }) && isLikelyMobileVisitor({
+const isCrawler = isLikelyCrawlerVisitor({ userAgent });
+const isMobileVisitor = !isCrawler && isLikelyMobileVisitor({
   userAgent,
   userAgentMobile: window.navigator.userAgentData?.mobile,
   coarsePointer: window.matchMedia?.("(pointer: coarse)")?.matches,
@@ -58,14 +59,14 @@ const isMobileVisitor = !isLikelyCrawlerVisitor({ userAgent }) && isLikelyMobile
 const entryDecision = getWelcomeEntryDecision({
   pathname,
   search: window.location.search,
-  isMobile: isMobileVisitor,
+  isCrawler,
 });
 const isMobileAppEntry = entryDecision === "mobile-app";
 const isPublicLanding = entryDecision === "welcome";
 const rootElement = document.getElementById("root");
 let reactRoot = null;
 
-if (normalizedPath === "/" && new URLSearchParams(window.location.search).get("desktop") === "1") {
+if (normalizedPath === "/desktop" || (normalizedPath === "/" && entryDecision === "desktop-app")) {
   markWelcomeSeen(window);
 }
 
@@ -226,7 +227,7 @@ if (normalizedPath === "/install") {
     renderPage({ Page, screen: "install" });
   }).catch(renderDesktopStartupError);
 } else if (isMobileAppEntry) {
-  window.location.replace("/mobile-app/");
+  window.location.replace("/mobile-app/" + window.location.search + window.location.hash);
 } else if (isPublicLanding) {
   renderDelayedDesktopFallback();
   recordStartup("pageModuleImportStart", { screen: "welcome" });

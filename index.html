@@ -10,15 +10,11 @@
         const params = new URLSearchParams(window.location.search);
         const userAgent = window.navigator.userAgent || "";
         const crawler = /bot|crawler|spider|slurp|Google-InspectionTool/i.test(userAgent);
-        const mobile = Boolean(
-          window.navigator.userAgentData?.mobile ||
-          /Android|iPhone|iPod|IEMobile|Opera Mini|Mobile/i.test(userAgent) ||
-          (window.matchMedia?.("(pointer: coarse)")?.matches && window.innerWidth <= 900)
-        );
 
-        if (path === "/" && params.get("desktop") !== "1" && mobile && !crawler) {
+        if (path === "/" && params.get("desktop") !== "1" && !crawler) {
+          document.documentElement.style.backgroundColor = "#08091a";
           document.documentElement.style.visibility = "hidden";
-          window.location.replace("/mobile-app/");
+          window.location.replace("/mobile-app/" + window.location.search + window.location.hash);
         }
       })();
     </script>

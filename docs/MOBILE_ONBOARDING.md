@@ -182,9 +182,15 @@ art, and current illustration treatments.
   in. Account onboarding version 1 prevents a second tutorial grant.
 - Guest-to-account: a completed guest tutorial pack remains in a dedicated
   pending record and migrates once on a later authenticated session.
-- First-time mobile root visits are routed directly to `/mobile-app/`, where
-  the versioned completion guard decides whether to show onboarding. Explicit
-  `/welcome` and desktop root behavior remain unchanged.
+- Open `/?utm_source=linkedin` in a fresh browser on a laptop and a phone.
+  Both should enter `/mobile-app/` with the query intact and show Get Started
+  and Skip. Skip or finish, then return through `/` to check that the tour
+  stays dismissed. A saved tutorial should resume on reload.
+- Prior guest pack activity or a saved session also identifies returning
+  players. Replay Onboarding remains available in Settings.
+- Check `/desktop` and `/?desktop=1` for the desktop app and `/welcome` for the
+  product overview. Shared packs, account links and public set URLs retain
+  their own destinations.
 
 ## Pack audio policy
 

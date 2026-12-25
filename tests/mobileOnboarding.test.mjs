@@ -80,24 +80,43 @@ test("lightweight startup reads only valid resumable onboarding state", () => {
   assert.equal(readMobileOnboardingBootstrapState(storage), null);
 });
 
-test("the onboarding guard accepts phones and rejects desktop or explicit desktop mode", () => {
-  assert.equal(isMobileOnboardingEligible({ userAgent: "Mozilla/5.0 (iPhone)", viewportWidth: 393 }), true);
-  assert.equal(isMobileOnboardingEligible({ userAgent: "Mozilla/5.0 (Linux; Android 15)", viewportWidth: 412 }), true);
-  assert.equal(isMobileOnboardingEligible({
-    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-    viewportWidth: 390,
-    coarsePointer: false,
-  }), false);
-  assert.equal(isMobileOnboardingEligible({
-    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-    viewportWidth: 1440,
-    coarsePointer: false,
-  }), false);
-  assert.equal(isMobileOnboardingEligible({
-    userAgent: "Mozilla/5.0 (iPhone)",
-    viewportWidth: 393,
-    search: "?desktop=1",
-  }), false);
+test("a new device starts onboarding, even after following the old welcome page", () => {
+  const storage = memoryStorage();
+  storage.setItem("packdex_welcome_seen_v1", "1");
+  assert.equal(isMobileOnboardingEligible({ storage }), true);
+  assert.equal(isMobileOnboardingEligible({ storage, search: "?utm_source=linkedin" }), true);
+  assert.equal(isMobileOnboardingEligible({ storage, search: "?desktop=1" }), false);
+  markMobileOnboardingComplete(storage);
+  assert.equal(isMobileOnboardingEligible({ storage }), false);
+  resetMobileOnboarding(storage);
+  assert.equal(isMobileOnboardingEligible({ storage }), true);
+});
+
+test("existing desktop and mobile players skip first-run onboarding but can resume a tutorial", () => {
+  const supabaseUrl = "https://example.supabase.co";
+  for (const [key, value] of [
+    ["packdex_buy_me_a_coffee_guest_lifetime_packs_v1", "1"],
+    ["packdex_guest_lifetime_packs_v1", "1"],
+    ["packdex-profile-stats", JSON.stringify({ packsOpened: 3 })],
+    ["sb-example-auth-token", "present"],
+  ]) {
+    const storage = memoryStorage();
+    storage.setItem(key, value);
+    assert.equal(isMobileOnboardingEligible({ storage, supabaseUrl }), false, key);
+    writeMobileOnboardingState({ step: "choose-set" }, storage);
+    assert.equal(isMobileOnboardingEligible({ storage, supabaseUrl }), true, key);
+    assert.equal(storage.getItem(key), value);
+  }
+});
+
+test("direct links keep their destination and a tutorial reload can return to Explore", () => {
+  const storage = memoryStorage();
+  for (const pathname of ["/mobile-app/explore/pokemon/6", "/mobile-app/share/test", "/mobile-app/auth/callback", "/mobile-app/reset-password"]) {
+    assert.equal(isMobileOnboardingEligible({ storage, pathname }), false);
+  }
+  assert.equal(isMobileOnboardingEligible({ storage, search: "?tab=profile" }), false);
+  writeMobileOnboardingState({ step: "explore", pokemon: { id: 6 } }, storage);
+  assert.equal(isMobileOnboardingEligible({ storage, pathname: "/mobile-app/explore/pokemon/6" }), true);
 });
 
 test("community statistics preserve order and skip only unavailable fields", () => {

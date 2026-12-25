@@ -29,6 +29,7 @@ export const EDITORIAL_PUBLIC_PATHS = Object.freeze([
 ]);
 
 export const UTILITY_ROUTE_PATHS = Object.freeze({
+  desktop: "/desktop",
   collection: "/collection",
   profile: "/profile",
   settings: "/settings",

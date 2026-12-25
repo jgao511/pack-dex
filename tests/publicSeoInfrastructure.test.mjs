@@ -222,7 +222,7 @@ test("crawler files and Cloudflare fallback configuration preserve real static a
   ]) {
     assert.ok(routesConfig.exclude.includes(exclusion), `${exclusion} must bypass the Pages Function`);
   }
-  for (const utilityRoute of ["collection", "profile", "settings", "login", "signup", "reset-password", "auth/callback", "onboarding", "mobile-app"]) {
+  for (const utilityRoute of ["desktop", "collection", "profile", "settings", "login", "signup", "reset-password", "auth/callback", "onboarding", "mobile-app"]) {
     assert.match(headers, new RegExp(`^/${utilityRoute.replace("/", "\\/")}\\s*\\r?\\n\\s*X-Robots-Tag: noindex, follow$`, "m"));
     assert.match(headers, new RegExp(`^/${utilityRoute.replace("/", "\\/")}/\\*\\s*\\r?\\n\\s*X-Robots-Tag: noindex, follow$`, "m"));
   }
@@ -417,7 +417,7 @@ test("snapshot generation gives canonical no-slash URLs exact Cloudflare HTML en
     const result = await generatePublicSnapshots({ dist: tempDist });
     assert.equal(result.snapshotCount, 141);
     assert.equal(result.setSnapshotCount, 131);
-    assert.equal(result.utilityEntryCount, 8);
+    assert.equal(result.utilityEntryCount, 9);
 
     for (const routePath of ["install", "faq", "support", "sets", "set/pokemon-151"]) {
       const canonicalEntry = await readFile(path.join(tempDist, `${routePath}.html`), "utf8");

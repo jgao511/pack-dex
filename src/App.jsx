@@ -2480,7 +2480,7 @@ function App({ route: initialRoute = null }) {
     setSelectedSet(null);
     setActiveTab("open");
     setScreen("home");
-    pushAppHistory({ activeTab: "open", screen: "home" }, isSetsRoute ? "/sets" : "/?desktop=1");
+    pushAppHistory({ activeTab: "open", screen: "home" }, isSetsRoute ? "/sets" : "/desktop");
     resetPageScroll();
   }
 

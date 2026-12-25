@@ -4,9 +4,9 @@ PackDex is a fan-made Pokémon card pack opening and collection app built for co
 
 PackDex has three connected surfaces:
 
-* **Welcome Website** — the responsive product introduction shown once at `/` and always available at `/welcome`
-* **PackDex Desktop** — the existing fully playable desktop app loaded at `/` after the welcome
-* **PackDex Mobile** — the primary, most actively updated product at `/mobile-app/`
+* **PackDex Mobile** — the default web app at `/mobile-app/`. Visitors to `/` on any device enter here. New visitors can open a tutorial pack or skip straight to the app.
+* **PackDex Desktop** — the original desktop app at `/desktop`, also accessible with `/?desktop=1`
+* **Welcome Website** — the responsive product overview at `/welcome`
 
 ### Features
 

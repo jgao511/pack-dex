@@ -41,7 +41,7 @@ export function isLikelyCrawlerVisitor({ userAgent = "" } = {}) {
 export function getWelcomeEntryDecision({
   pathname = "/",
   search = "",
-  isMobile = false,
+  isCrawler = false,
 } = {}) {
   const path = normalizeEntryPath(pathname);
 
@@ -50,8 +50,7 @@ export function getWelcomeEntryDecision({
 
   const forceDesktop = new URLSearchParams(String(search)).get("desktop") === "1";
   if (forceDesktop) return "desktop-app";
-  if (isMobile) return "mobile-app";
-  return "welcome";
+  return isCrawler ? "welcome" : "mobile-app";
 }
 
 export function markWelcomeSeen(host = globalThis) {

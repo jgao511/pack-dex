@@ -10,7 +10,7 @@ import { getCanonicalSetPath } from "../src/lib/publicSetRoutes.js";
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const setById = (id) => activeSets.find((set) => set.id === id);
 
-test("runtime entry keeps root public, lazily routes content, and preserves explicit desktop compatibility", async () => {
+test("runtime entry routes human visits into the app and keeps explicit desktop and crawler paths", async () => {
   const [index, main, entry] = await Promise.all([
     read("../index.html"),
     read("../src/main.jsx"),
@@ -27,13 +27,12 @@ test("runtime entry keeps root public, lazily routes content, and preserves expl
   assert.match(main, /import\("\.\/PublicPages\.jsx"\)/);
   assert.match(main, /window\.history\.replaceState[\s\S]*?activeRoute\.canonicalPath/);
   assert.match(main, /props: \{ route: activeRoute \}/);
-  assert.match(main, /if \(isMobileAppEntry\) \{\s*window\.location\.replace\("\/mobile-app\/"\)/);
+  assert.match(main, /if \(isMobileAppEntry\) \{\s*window\.location\.replace\("\/mobile-app\/" \+ window\.location\.search \+ window\.location\.hash\)/);
   assert.match(entry, /if \(forceDesktop\) return "desktop-app"/);
-  assert.match(entry, /if \(isMobile\) return "mobile-app"/);
-  assert.match(entry, /return "welcome"/);
+  assert.match(entry, /return isCrawler \? "welcome" : "mobile-app"/);
   assert.match(index, /data-packdex-mobile-root-handoff/);
   assert.ok(index.indexOf("data-packdex-mobile-root-handoff") < index.indexOf("<body>"));
-  assert.match(index, /crawler[\s\S]*mobile[\s\S]*window\.location\.replace\("\/mobile-app\/"\)/);
+  assert.doesNotMatch(index, /userAgentData|innerWidth|pointer: coarse/);
 });
 
 test("public content pages expose the approved copy, one H1, and crawlable set links", async () => {

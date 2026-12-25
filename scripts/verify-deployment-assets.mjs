@@ -69,7 +69,7 @@ async function inspectEntry(pathname, assetPrefix) {
   return { entryUrl, assets };
 }
 
-const desktop = await inspectEntry("/?desktop=1", "/assets/");
+const desktop = await inspectEntry("/desktop", "/assets/");
 const mobile = await inspectEntry("/mobile-app/", "/mobile-app/assets/");
 
 async function inspectMissingAsset(pathname) {

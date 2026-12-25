@@ -3,7 +3,6 @@ import {
   generateNormalPackOnly,
   isCardAllowedInPackSlot,
 } from "../../../src/utils/packGenerator.js";
-import { isLikelyMobileVisitor } from "../../../src/welcomeEntry.js";
 import { supabase } from "./supabaseClient.js";
 import {
   MOBILE_ONBOARDING_STATE_KEY,
@@ -12,6 +11,8 @@ import {
 } from "./mobileOnboardingBootstrap.js";
 
 export {
+  isMobileOnboardingComplete as hasCompletedMobileOnboarding,
+  isMobileOnboardingEligible,
   MOBILE_ONBOARDING_STATE_KEY,
   MOBILE_ONBOARDING_VERSION,
   MOBILE_ONBOARDING_VERSION_KEY,
@@ -91,21 +92,6 @@ export function getOnboardingDeviceId(storage = getStorage()) {
     storage.setItem(MOBILE_ONBOARDING_DEVICE_KEY, value);
   }
   return value;
-}
-
-export function hasCompletedMobileOnboarding(storage = getStorage()) {
-  return Number(storage?.getItem(MOBILE_ONBOARDING_VERSION_KEY) || 0) >= MOBILE_ONBOARDING_VERSION;
-}
-
-export function isMobileOnboardingEligible({
-  userAgent = globalThis.navigator?.userAgent || "",
-  userAgentMobile = globalThis.navigator?.userAgentData?.mobile || false,
-  coarsePointer = globalThis.matchMedia?.("(pointer: coarse)")?.matches || false,
-  viewportWidth = globalThis.innerWidth ?? Number.POSITIVE_INFINITY,
-  search = globalThis.location?.search || "",
-} = {}) {
-  if (new URLSearchParams(String(search)).get("desktop") === "1") return false;
-  return isLikelyMobileVisitor({ userAgent, userAgentMobile, coarsePointer, viewportWidth });
 }
 
 export function getCommunityStatItems(stats) {

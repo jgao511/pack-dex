@@ -17,7 +17,7 @@ import { AdSlot, AD_PLACEMENTS } from "./ads/index.js";
 import { applySeoMetadata } from "./lib/useSeoMetadata.js";
 
 const APP_PATH = "/mobile-app/";
-const DESKTOP_APP_PATH = "/sets";
+const DESKTOP_APP_PATH = "/desktop";
 const HERO_ROTATION_MS = 8500;
 const SITE_ORIGIN = "https://www.pack-dex.com";
 

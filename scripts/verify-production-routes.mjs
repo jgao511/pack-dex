@@ -266,6 +266,7 @@ const routeCases = [
   ["/set/pokemon-151", snapshotEntry("/set/pokemon-151")],
   ["/set/151", notFoundEntry],
   ["/set/not-a-real-packdex-set", notFoundEntry],
+  ["/desktop", utilityEntry("/desktop")],
   ["/collection", utilityEntry("/collection")],
   ["/profile", utilityEntry("/profile")],
   ["/settings", utilityEntry("/settings")],
@@ -469,7 +470,7 @@ assert.deepEqual(
 );
 assert.doesNotMatch(
   sitemap,
-  /\/(?:collection|profile|settings|login|signup|reset-password|auth\/callback|onboarding)(?:<|\/)/,
+  /\/(?:desktop|collection|profile|settings|login|signup|reset-password|auth\/callback|onboarding)(?:<|\/)/,
   "sitemap.xml includes a private or utility route"
 );
 assert.ok(!sitemapLocations.includes(`${PACKDEX_SITE_ORIGIN}/set/151`), "Sitemap must not include set-ID aliases");

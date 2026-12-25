@@ -15,7 +15,7 @@ test("welcome copy, curated groups, and app destinations match the product brief
   assert.match(page, /Open virtual Pokémon TCG packs from every English set/);
   assert.match(page, /100% free/i);
   assert.match(page, /Play PackDex on Desktop/);
-  assert.match(page, /const DESKTOP_APP_PATH = "\/sets"/);
+  assert.match(page, /const DESKTOP_APP_PATH = "\/desktop"/);
   assert.match(page, /function EntryButton[\s\S]*?const href = mobile \? APP_PATH : DESKTOP_APP_PATH/);
   assert.match(page, /isMobileVisitor \? "Open PackDex for Desktop" : "Open the Mobile App"/);
   assert.match(page, /href=\{isMobileVisitor \? APP_PATH : DESKTOP_APP_PATH\}/);
