@@ -457,7 +457,7 @@ function CommunityStep({ stats, isStatsLoading, user, isFinishing, error, onSign
       <div className={`onboarding-community-copy ${!isStatsLoading && !items.length ? "has-no-stat" : ""}`}>
         <div className="onboarding-community-intro">
           <span className="eyebrow">The PackDex community</span>
-          <h1>Join hundreds of collectors on PackDex</h1>
+          <h1>Join thousands of collectors on PackDex</h1>
         </div>
         {isStatsLoading ? (
           <div className="onboarding-stat is-loading" role="status" aria-label="Loading community activity"><i className="onboarding-stat-skeleton" aria-hidden="true" /></div>
