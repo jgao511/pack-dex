@@ -27,10 +27,12 @@ Live awards, original pack history, price feeds and account settings are outside
 
 ## Development
 
-The source patch is relative to the commit in source/base-commit.txt. Apply it in a separate checkout with git apply. The normal mobile build has trading turned off by default.
+The mobile web production build enables trading. Native builds keep trading disabled. Set VITE_PACKDEX_TRADING=1 for local development against a configured test project or VITE_PACKDEX_TRADING=0 to hide the web UI on a rebuild.
 
 With Node 24, run npm ci, npm --prefix mobile-app ci and npm --prefix mobile-app/trade-local ci from the repository root. Run node mobile-app/trade-local/build.mjs. The optional account import uses the usual public VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY settings at build time. Run node mobile-app/trade-local/server.mjs and open the two one-time URLs. The Windows bundle already includes the compiled preview, PGlite, Node.js for Windows and its license.
 
 Run npm --prefix mobile-app/trade-local test for database and server checks. The optional browser-check.mjs, browser-check.mjs --mock-import and browser-unlock.mjs scripts need Playwright with Chromium. Their external requests are intercepted.
 
-The fixture is for local tests only. trading.sql is an unapplied draft. A hosted release would still need staging checks for the production schema, concurrent transactions, account deletion, pack and award functions and session changes. There is no deployment step in the launcher.
+The fixture is for local tests only. The Windows lab uses the standalone trading section in trading.sql. It cannot apply migrations. For a hosted release use the complete mobile_trading migration in supabase/migrations before publishing the web build. The hosted version also handles a pack save retried after all its cards have been traded away. Check the backfill and both accounts before enabling the web build.
+
+To pause trading at the database, revoke execute on public.trade_api(text,jsonb) from authenticated and rebuild with the web flag set to 0. Retain the tables and original IDs. To restore access after verification, grant execute on the function to authenticated and re-enable the web build.

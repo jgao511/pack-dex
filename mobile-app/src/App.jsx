@@ -2893,6 +2893,9 @@ function MobileApp({
   const achievementCacheByUserIdRef = useRef(new Map());
   const lastAchievementsLoadedUserIdRef = useRef("");
   const lastAccountScopedUserIdRef = useRef("");
+  const accountStateLoadGenerationRef = useRef(0);
+  const tradeRequestRef = useRef(0);
+  const tradeRefreshRef = useRef(0);
   const accountLoadPromisesRef = useRef(new Map());
   const accountLoadedAtRef = useRef(new Map());
   const authRefreshPromiseRef = useRef(null);
@@ -2935,13 +2938,37 @@ function MobileApp({
   const screenContentRef = useRef(null);
   onboardingStepRef.current = onboardingStep;
   currentUserRef.current = user;
-  const trades = useTrades(tradingEnabled ? user?.id : null, async (userId) => {
+  const trades = useTrades(tradingEnabled ? user?.id : null, refreshAfterTrade);
+
+  function accountGuard(userId) {
+    const loadGeneration = accountStateLoadGenerationRef.current;
+    return () => accountStateLoadGenerationRef.current === loadGeneration &&
+      lastAccountScopedUserIdRef.current === userId;
+  }
+
+  // Discard older collection and wishlist reads once a swap has refreshed both.
+  function inventoryGuard(userId) {
+    const current = accountGuard(userId);
+    const refresh = tradeRefreshRef.current;
+    return () => current() && tradeRefreshRef.current === refresh;
+  }
+
+  async function refreshAfterTrade(userId) {
     if (localTradeLab) return refreshLab();
-    const [next, entries] = await Promise.all([loadCloudCollection(), loadWishlist(supabase, userId)]);
-    if (currentUserRef.current?.id !== userId) return;
+    const current = accountGuard(userId);
+    if (!current()) return;
+    const request = ++tradeRequestRef.current;
+    const [next, entries] = await Promise.all([
+      loadCloudCollection({ expectedUserId: userId }),
+      loadWishlist(supabase, userId),
+    ]);
+    if (!current() || request !== tradeRequestRef.current) return;
+    tradeRefreshRef.current = request;
     setCollection(mergePendingCloudPullsIntoCollection(next, userId));
     setWishlistEntries(entries);
-  });
+    setWishlistStatus("ready");
+    setWishlistError("");
+  }
 
   async function refreshLab() {
     const snapshot = await labRequest("read");
@@ -3412,6 +3439,9 @@ function MobileApp({
 
   function clearAccountScopedState() {
     const previousUserId = currentUserRef.current?.id || lastAccountScopedUserIdRef.current;
+    accountStateLoadGenerationRef.current++;
+    accountLoadPromisesRef.current.clear();
+    currentUserRef.current = null;
     if (previousUserId) cancelPendingCloudPullSync(previousUserId);
     if (previousUserId) clearAchievementCheckScheduler(previousUserId);
     clearCachedSupabaseUser(supabase);
@@ -3447,14 +3477,17 @@ function MobileApp({
 
   async function refreshWishlist(currentUser = user) {
     if (!currentUser?.id || !supabase) return [];
+    const current = inventoryGuard(currentUser.id);
     setWishlistStatus("loading");
     setWishlistError("");
     try {
       const entries = await loadWishlist(supabase, currentUser.id);
+      if (!current()) return [];
       setWishlistEntries(entries);
       setWishlistStatus("ready");
       return entries;
     } catch (error) {
+      if (!current()) return [];
       console.warn("Unable to load mobile wishlist", error);
       setWishlistError("Unable to load your wishlist.");
       setWishlistStatus("error");
@@ -3473,6 +3506,8 @@ function MobileApp({
     }
     const key = getWishlistKey(set.id, card.id);
     if (wishlistPendingKeys.has(key)) return;
+    const currentAccount = accountGuard(user.id);
+    const inventoryCurrent = inventoryGuard(user.id);
     const wasWishlisted = wishlistEntries.some((entry) => getWishlistKey(entry.setId, entry.cardId) === key);
     const shouldRemove = forceRemove || wasWishlisted;
     const previous = wishlistEntries;
@@ -3485,22 +3520,28 @@ function MobileApp({
       if (localTradeLab) await labRequest("wish", { setId: set.id, cardId: String(card.id), add: !shouldRemove });
       else if (shouldRemove) await removeWishlistCard(supabase, user.id, set.id, card.id);
       else await addWishlistCard(supabase, user.id, set.id, card.id);
+      if (!localTradeLab && !inventoryCurrent()) return;
       setWishlistMessage({ key, text: shouldRemove ? "Removed from wishlist." : "Added to wishlist.", isError: false });
     } catch (error) {
+      if (!localTradeLab && !inventoryCurrent()) return;
       console.warn("Unable to update mobile wishlist", error);
       setWishlistEntries(previous);
       setWishlistMessage({ key, text: "Wishlist update failed. Please try again.", isError: true });
     } finally {
-      setWishlistPendingKeys((current) => { const next = new Set(current); next.delete(key); return next; });
+      if (localTradeLab || currentAccount()) {
+        setWishlistPendingKeys((current) => { const next = new Set(current); next.delete(key); return next; });
+      }
     }
   }
 
   async function loadUserAchievements(currentUser = user) {
     if (!currentUser?.id) return [];
 
+    const current = accountGuard(currentUser.id);
     setIsAchievementsLoading(true);
     try {
       const cloudAchievements = await loadCurrentUserAchievements(currentUser.id);
+      if (!current()) return [];
 
       achievementCacheByUserIdRef.current.set(currentUser.id, cloudAchievements);
       lastAchievementsLoadedUserIdRef.current = currentUser.id;
@@ -3513,7 +3554,7 @@ function MobileApp({
       });
       return [];
     } finally {
-      setIsAchievementsLoading(false);
+      if (current()) setIsAchievementsLoading(false);
     }
   }
 
@@ -3586,15 +3627,10 @@ function MobileApp({
     }
 
     const isSameAccount = lastAccountScopedUserIdRef.current === currentUser.id;
-    if (lastAccountScopedUserIdRef.current && !isSameAccount) {
-      clearAchievementCheckScheduler(lastAccountScopedUserIdRef.current);
-      achievementCacheByUserIdRef.current.clear();
-      lastAchievementsLoadedUserIdRef.current = "";
-      setAchievements([]);
-      setAchievementProgress([]);
-        setIsAchievementsLoading(false);
-    }
+    if (lastAccountScopedUserIdRef.current && !isSameAccount) clearAccountScopedState();
     lastAccountScopedUserIdRef.current = currentUser.id;
+    const current = accountGuard(currentUser.id);
+    const inventoryCurrent = inventoryGuard(currentUser.id);
 
     const localPendingCollection = mergePendingCloudPullsIntoCollection({}, currentUser.id);
     setUser(currentUser);
@@ -3610,17 +3646,22 @@ function MobileApp({
       });
     }
 
+    if (!current()) return false;
     let mergedCollection = localPendingCollection;
+    let collectionLoaded = false;
     try {
-      const cloudCollection = await loadCloudCollection();
+      const cloudCollection = await loadCloudCollection({ expectedUserId: currentUser.id });
       mergedCollection = mergePendingCloudPullsIntoCollection(cloudCollection, currentUser.id);
+      collectionLoaded = true;
     } catch (error) {
-      console.warn("Unable to load mobile cloud collection; showing durable pending pulls", {
+      console.warn("Unable to load mobile cloud collection; keeping the current collection", {
         userId: currentUser.id,
         error,
       });
+      if (isSameAccount) return false;
     }
 
+    if (!current()) return false;
     let persistedBinders = [];
     try {
       persistedBinders = await loadPersistedBinders(currentUser.id);
@@ -3631,6 +3672,7 @@ function MobileApp({
       });
     }
 
+    if (!current()) return false;
     const mergedCardCount = Object.values(mergedCollection).reduce(
       (total, setCollection) => total + Object.values(setCollection || {}).reduce((setTotal, entry) => setTotal + Number(entry?.count || 0), 0),
       0
@@ -3676,6 +3718,7 @@ function MobileApp({
       });
     }
 
+    if (!current()) return false;
     const cachedAchievements = achievementCacheByUserIdRef.current.get(currentUser.id);
     const shouldLoadAchievements = lastAchievementsLoadedUserIdRef.current !== currentUser.id || !cachedAchievements;
 
@@ -3692,15 +3735,18 @@ function MobileApp({
           userId: currentUser.id,
           error,
         });
-        if (!cachedAchievements) setAchievements([]);
+        if (current() && !cachedAchievements) setAchievements([]);
       }
     }
 
-    setUser(currentUser);
-    setCollection(mergedCollection);
+    if (!current()) return false;
+    if (inventoryCurrent()) {
+      if (collectionLoaded) setCollection(mergedCollection);
+      refreshWishlist(currentUser);
+    }
     setStats(cloudStats || EMPTY_STATS);
     setBinders(persistedBinders);
-    refreshWishlist(currentUser);
+    return collectionLoaded;
   }
 
   function loadAccountScopedState(currentUser, { force = false } = {}) {
@@ -3719,9 +3765,16 @@ function MobileApp({
     }
 
     countDevRequest("loadAccountScopedState");
+    accountLoadedAtRef.current.delete(userId);
     const promise = performAccountScopedStateLoad(currentUser)
-      .then(() => accountLoadedAtRef.current.set(userId, Date.now()))
-      .finally(() => accountLoadPromisesRef.current.delete(userId));
+      .then(loaded => {
+        if (loaded && accountLoadPromisesRef.current.get(userId) === promise) {
+          accountLoadedAtRef.current.set(userId, Date.now());
+        }
+      })
+      .finally(() => {
+        if (accountLoadPromisesRef.current.get(userId) === promise) accountLoadPromisesRef.current.delete(userId);
+      });
     accountLoadPromisesRef.current.set(userId, promise);
     return promise;
   }
@@ -3991,7 +4044,9 @@ function MobileApp({
       return null;
     }
 
+    const current = accountGuard(currentUser.id);
     const status = await loadWelcomeRewardStatus(currentUser, { force });
+    if (!current()) return null;
 
     setWelcomeRewardStatus(status);
     if (autoOpen && status.isEligible && status.isReady && !status.isClaimed && shownWelcomeRewardUserRef.current !== currentUser.id) {
@@ -4030,10 +4085,10 @@ function MobileApp({
       let authenticatedUser = currentUserRef.current;
       try {
         const { data, error } = await supabase.auth.getSession();
+        if (validationAttempt !== authValidationAttemptRef.current) return null;
         if (error) throw error;
         const session = data.session || null;
         if (!session) {
-          if (validationAttempt !== authValidationAttemptRef.current) return null;
           clearAccountScopedState();
           setAuthValidationState("guest");
           if (!manualOnboardingReplayRef.current && hasCompletedMobileOnboarding()) setOnboardingStep("");
@@ -4061,6 +4116,7 @@ function MobileApp({
         });
         if (validationAttempt !== authValidationAttemptRef.current) return null;
         const accountOnboardingVersion = await loadAccountOnboardingVersion(sessionUser.id).catch(() => 0);
+        if (validationAttempt !== authValidationAttemptRef.current) return null;
         if (!manualOnboardingReplayRef.current && accountOnboardingVersion >= MOBILE_ONBOARDING_VERSION) {
           markMobileOnboardingComplete();
           setOnboardingStep("");
@@ -4087,7 +4143,7 @@ function MobileApp({
         if (validationAttempt === authValidationAttemptRef.current) setLoadingMessage("");
       }
     })().finally(() => {
-      authRefreshPromiseRef.current = null;
+      if (authRefreshPromiseRef.current === promise) authRefreshPromiseRef.current = null;
     });
     authRefreshPromiseRef.current = promise;
     return promise;
@@ -4179,6 +4235,7 @@ function MobileApp({
       }
       if (event === "SIGNED_OUT" || !nextUser) {
         authValidationAttemptRef.current += 1;
+        authRefreshPromiseRef.current = null;
         clearAccountScopedState();
         setAuthValidationState("guest");
         setLoadingMessage("");
@@ -4193,6 +4250,8 @@ function MobileApp({
         return;
       }
 
+      authValidationAttemptRef.current += 1;
+      authRefreshPromiseRef.current = null;
       setAuthValidationState("validating");
       if (visibleUserId && visibleUserId !== nextUserId) clearAccountScopedState();
       window.setTimeout(() => {
@@ -4236,8 +4295,9 @@ function MobileApp({
         if (syncResult.stats) setStats(syncResult.stats);
 
         try {
-          const refreshedCollection = await loadCloudCollection();
-          if (active) {
+          const current = inventoryGuard(user.id);
+          const refreshedCollection = await loadCloudCollection({ expectedUserId: user.id });
+          if (active && current()) {
             setCollection(mergePendingCloudPullsIntoCollection(refreshedCollection, user.id));
           }
         } catch (error) {
@@ -4562,6 +4622,7 @@ function MobileApp({
         expectedPacksOpened: nextStats.packsOpened,
       });
 
+      const current = inventoryGuard(user.id);
       let syncResult = null;
       try {
         syncResult = await syncPendingCloudPulls(user.id);
@@ -4574,6 +4635,7 @@ function MobileApp({
         return;
       }
 
+      if (!current()) return;
       setStats(syncResult?.stats || nextStats);
       const rejectedCurrentPull = syncResult?.rejections?.find(
         (entry) => String(entry.clientEventId) === String(clientEventId)
@@ -4589,9 +4651,10 @@ function MobileApp({
 
         try {
           const [cloudCollection, cloudStats] = await Promise.all([
-            loadCloudCollection(),
+            loadCloudCollection({ expectedUserId: user.id }),
             loadCloudProfileStats(user.id),
           ]);
+          if (!current()) return;
           setCollection(mergePendingCloudPullsIntoCollection(cloudCollection, user.id));
           setStats(cloudStats);
         } catch (error) {
@@ -4810,12 +4873,14 @@ function MobileApp({
   async function handleClaimWelcomeReward(choice) {
     if (!user?.id || !choice?.set || isClaimingWelcomeReward) return;
 
+    const current = accountGuard(user.id);
     setIsClaimingWelcomeReward(true);
     setWelcomeRewardError("");
     setLoadingMessage("Opening welcome pack...");
 
     try {
       const result = await claimMobileWelcomeGodPack(choice.set.id, choice.forcedFormat);
+      if (!current()) return;
       const rewardPack = result.cards;
 
       if (!rewardPack?.length || !rewardPack.isGodPack) {
@@ -4833,12 +4898,14 @@ function MobileApp({
       if (result.stats) setStats(result.stats);
 
       try {
-        const refreshedCollection = await loadCloudCollection();
-        setCollection(mergePendingCloudPullsIntoCollection(refreshedCollection, user.id));
+        const inventoryCurrent = inventoryGuard(user.id);
+        const refreshedCollection = await loadCloudCollection({ expectedUserId: user.id });
+        if (inventoryCurrent()) setCollection(mergePendingCloudPullsIntoCollection(refreshedCollection, user.id));
       } catch (collectionError) {
         console.warn("Unable to refresh collection after welcome reward claim", collectionError);
       }
 
+      if (!current()) return;
       scheduleServerAchievementCheck(user.id, {
         progression: result.stats || {},
         reason: "durable_welcome_reward_claim",

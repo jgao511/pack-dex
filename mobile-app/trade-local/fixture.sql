@@ -2,7 +2,11 @@
 create role anon;
 create role authenticated;
 create schema auth;
-create table auth.users (id uuid primary key);
+create table auth.users (
+  id uuid primary key,
+  is_anonymous boolean default false,
+  deleted_at timestamptz
+);
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;
@@ -18,6 +22,7 @@ create table public.user_collection (
   card_id text not null,
   quantity integer not null default 1 check (quantity >= 0),
   updated_at timestamptz not null default now(),
+  unique (user_id, card_id),
   unique (user_id, set_id, card_id)
 );
 create table public.user_wishlist (

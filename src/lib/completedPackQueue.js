@@ -142,7 +142,8 @@ export function reconcileAcknowledgedCompletedPackOverlays(
   userId,
   cloudRequestStartedAt,
   storage,
-  isOverlayCardPresent = null
+  isOverlayCardPresent = null,
+  verifiedPacks = null
 ) {
   const normalizedUserId = String(userId || "");
   const requestStartedAt = Number(cloudRequestStartedAt || 0);
@@ -159,10 +160,53 @@ export function reconcileAcknowledgedCompletedPackOverlays(
     Number(entry.acknowledgedAt || 0) <= requestStartedAt &&
     Array.isArray(entry.cards) &&
     entry.cards.length > 0 &&
-    entry.cards.every((card) => isOverlayCardPresent(entry.setId, card))
+    (entry.cards.every((card) => isOverlayCardPresent(entry.setId, card)) ||
+      verifiedPacks?.has(JSON.stringify(entry)))
   ));
   if (next.length !== current.length) writeJsonArray(storage, key, next);
   return current.length - next.length;
+}
+
+// A collector can trade away the last copy between a pack save and the first
+// full collection refresh. Replaying that overlay would resurrect the card and
+// add an extra copy of the rest of the pack. Run only after all pages succeeded.
+export async function reconcileCloudPackOverlays(
+  client, storageKey, userId, cloudRequestStartedAt, storage, collection
+) {
+  const present = (setId, card) => Boolean(card?.id && collection[setId]?.[card.id]?.count > 0);
+  const verified = new Set();
+  const overlays = getAcknowledgedCompletedPackOverlays(storageKey, userId, storage);
+  for (const entry of overlays) {
+    if (entry.state !== "acknowledged" ||
+        !["recorded", "already_processed"].includes(entry.acknowledgement) ||
+        !(entry.acknowledgedAt > 0 && entry.acknowledgedAt <= cloudRequestStartedAt) ||
+        !entry.id || !entry.setId || !Array.isArray(entry.cards) ||
+        !entry.cards.every(card => card?.id)) continue;
+    const missing = [...new Set(entry.cards.filter(card => !present(entry.setId, card)).map(card => card.id))];
+    if (!missing.length) continue;
+
+    try {
+      // A page could have missed a row. Confirm absence independently, then
+      // require a positive receipt for this exact user, event and set under RLS.
+      const check = await client.from("user_collection").select("card_id")
+        .eq("user_id", userId).eq("set_id", entry.setId).in("card_id", missing).limit(1);
+      if (check.error || !Array.isArray(check.data) || check.data.length) continue;
+      const receipt = await client.from("user_pack_open_events").select("user_id,set_id,client_event_id")
+        .eq("user_id", userId).eq("set_id", entry.setId).eq("client_event_id", entry.id).maybeSingle();
+      if (!receipt.error && receipt.data?.user_id === userId &&
+          receipt.data.set_id === entry.setId && receipt.data.client_event_id === entry.id) {
+        // Reconciliation rereads storage. Match only the exact copy we checked
+        // so a new acknowledgement during these requests is never discarded.
+        verified.add(JSON.stringify(entry));
+      }
+    } catch {
+      // An inconclusive check leaves the overlay in place for the next refresh.
+      break;
+    }
+  }
+  return reconcileAcknowledgedCompletedPackOverlays(
+    storageKey, userId, cloudRequestStartedAt, storage, present, verified
+  );
 }
 
 export function enqueueCompletedPackQueueEntry(storageKey, entry, storage) {

@@ -13,7 +13,7 @@ import {
   getAcknowledgedCompletedPackOverlays,
   getCompletedPackQueueEntries,
   readCompletedPackQueue,
-  reconcileAcknowledgedCompletedPackOverlays,
+  reconcileCloudPackOverlays,
   scheduleCompletedPackQueueDrain,
   syncCompletedPackQueue,
 } from "./completedPackQueue.js";
@@ -149,21 +149,16 @@ export async function loadCloudCollection() {
   const collection = {};
 
   try {
-    const loadedRows = await loadCloudCollectionPages(supabase, user.id, (rows) => {
+    await loadCloudCollectionPages(supabase, user.id, (rows) => {
       appendCloudRowsToCollection(collection, rows);
-    });
-    if (loadedRows === null) return collection;
+    }, { verifySnapshot: true });
   } catch (error) {
     console.warn("Unable to load cloud collection", error);
     throw error;
   }
 
-  reconcileAcknowledgedCompletedPackOverlays(
-    PENDING_CLOUD_PULLS_KEY,
-    user.id,
-    cloudRequestStartedAt,
-    getDefaultStorage(),
-    (setId, card) => Boolean(card?.id && collection[setId]?.[card.id]?.count > 0)
+  await reconcileCloudPackOverlays(
+    supabase, PENDING_CLOUD_PULLS_KEY, user.id, cloudRequestStartedAt, getDefaultStorage(), collection
   );
 
   return collection;

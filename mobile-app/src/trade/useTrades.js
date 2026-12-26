@@ -2,7 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient.js";
 
 export const localTradeLab = import.meta.env.MODE === "trade-lab";
-export const tradingEnabled = localTradeLab || import.meta.env.VITE_PACKDEX_TRADING === "1";
+// Web only. A production rebuild with VITE_PACKDEX_TRADING=0 hides trading
+// without removing existing IDs or trade history. Native builds stay unchanged.
+export const tradingEnabled = localTradeLab || (!import.meta.env.MODE.startsWith("native") &&
+  (import.meta.env.VITE_PACKDEX_TRADING === "1" ||
+    (import.meta.env.MODE === "production" && import.meta.env.VITE_PACKDEX_TRADING !== "0")));
 export const tradeKey = ref => ref.setId + ":" + ref.cardId;
 export function prettyCode(code) { return String(code || "").replace(/(.{4})(?=.)/g, "$1-"); }
 
@@ -48,7 +52,7 @@ export function useTrades(userId, refreshCollection) {
     const home = await request("home");
     if (seq !== revision.current || identity.current !== userId) return;
     if (!home?.code) throw new Error("Unable to load trades.");
-    const stamp = home.offers.filter(o => o.status === "accepted").map(o => o.id).join();
+    const stamp = home.lastSwapId || "";
     if (stamp !== accepted.current) {
       await sync.current(userId);
       if (seq !== revision.current || identity.current !== userId) return;

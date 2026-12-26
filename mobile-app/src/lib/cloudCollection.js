@@ -14,7 +14,7 @@ import {
   getAcknowledgedCompletedPackOverlays,
   getCompletedPackQueueEntries,
   readCompletedPackQueue,
-  reconcileAcknowledgedCompletedPackOverlays,
+  reconcileCloudPackOverlays,
   scheduleCompletedPackQueueDrain,
   syncCompletedPackQueue,
 } from "../../../src/lib/completedPackQueue.js";
@@ -153,32 +153,28 @@ export async function getCurrentUser(client = supabase, { force = false } = {}) 
   }
 }
 
-export async function loadCloudCollection() {
+export async function loadCloudCollection({ expectedUserId } = {}) {
   countDevRequest("loadCloudCollection");
   const user = await getCurrentUser();
 
+  if (expectedUserId && user?.id !== expectedUserId) throw new Error("Collection session changed.");
   if (!user) return {};
 
   const cloudRequestStartedAt = Date.now();
   const collection = {};
 
   try {
-    const loadedRows = await loadCloudCollectionPages(supabase, user.id, (rows) => {
+    await loadCloudCollectionPages(supabase, user.id, (rows) => {
       appendCloudRowsToCollection(collection, rows);
-    });
-    if (loadedRows === null) return collection;
+    }, { verifySnapshot: true });
   } catch (error) {
     console.warn("Unable to load mobile cloud collection", error);
     throw error;
   }
 
 
-  reconcileAcknowledgedCompletedPackOverlays(
-    PENDING_CLOUD_PULLS_KEY,
-    user.id,
-    cloudRequestStartedAt,
-    getDefaultStorage(),
-    (setId, card) => Boolean(card?.id && collection[setId]?.[card.id]?.count > 0)
+  await reconcileCloudPackOverlays(
+    supabase, PENDING_CLOUD_PULLS_KEY, user.id, cloudRequestStartedAt, getDefaultStorage(), collection
   );
 
   return collection;

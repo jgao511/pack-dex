@@ -3,11 +3,12 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { PGlite } from '@electric-sql/pglite'
 const db = new PGlite()
+const migrate = async () => db.exec(await readFile(new URL('trading.sql',import.meta.url),'utf8'))
 const users = [1,2,3].map(n => '00000000-0000-0000-0000-00000000000' + n)
 const [alice,bob,cora] = users
 const card = (setId,cardId) => ({setId,cardId})
 const a = card('fire','1')
-const b = card('water','1')
+const b = card('water','2')
 const c = card('grass','3')
 const one = card('fire','solo')
 const extra = card('water','other')
@@ -46,8 +47,12 @@ const setPacks = async (user,n) => {
 
 before(async () => {
   await db.exec(await readFile(new URL('fixture.sql',import.meta.url),'utf8'))
-  await sql('insert into auth.users values ($1)',[alice])
-  await db.exec(await readFile(new URL('trading.sql',import.meta.url),'utf8'))
+  await sql('insert into auth.users(id,is_anonymous,deleted_at) values ($1,null,null),($2,true,null),($3,false,now())',users)
+  await sql('insert into auth.users(id) select gen_random_uuid() from generate_series(1,3000)')
+  await migrate()
+  assert.deepEqual(await sql(`select count(*)::int as profiles, count(distinct code)::int as codes
+    from trade_profiles`), [{profiles:3001,codes:3001}])
+  assert.deepEqual(await sql('select * from trade_profiles where user_id in ($1,$2)',[bob,cora]),[])
   const [existing] = await sql('select * from trade_profiles where user_id=$1',[alice])
   assert.match(existing.code,/^[0-9A-F]{8}$/)
   assert.equal(existing.display_name,null)
@@ -80,7 +85,7 @@ test('RLS, grants, sign-in and owner identity',async () => {
     }
     const [row] = await sql("select has_function_privilege($1::text,'public.trade_api(text,jsonb)','execute') as granted",[role])
     assert.equal(row.granted,role === 'authenticated')
-    for (const fn of ['trade_assign_id(uuid)','trade_eligible_packs(uuid)','trade_new_account()','trade_retire_listing()']) {
+    for (const fn of ['trade_is_permanent(uuid)','trade_assign_id(uuid)','trade_eligible_packs(uuid)','trade_new_account()','trade_retire_listing()']) {
       const [helper] = await sql("select has_function_privilege($1::text,$2::text,'execute') as granted",[role,fn])
       assert.equal(helper.granted,false)
     }
@@ -102,7 +107,72 @@ test('RLS, grants, sign-in and owner identity',async () => {
   assert.equal(new Set([aa,bb,cc]).size,3)
   assert.match(aa,/^[A-F0-9]{8}$/)
   assert.equal(await codeFor(alice),aa)
-  assert.deepEqual(await rpc(alice,'home',{user_id:bob}),{code:aa,displayName:'Alice',eligiblePacks:50,listings:[],offers:[]})
+  assert.deepEqual(await rpc(alice,'home',{user_id:bob}),{code:aa,displayName:'Alice',eligiblePacks:50,listings:[],offers:[],lastSwapId:null})
+})
+
+test('rerunning the migration repairs missing IDs and preserves codes, names, listings and offers',async () => {
+  await ok(alice,'list',a)
+  await ok(bob,'list',b)
+  const id = await send(alice,bb,a,b)
+  const before = await rpc(alice,'home')
+  // Model a pre-existing collector who missed an earlier backfill.
+  await sql('delete from trade_profiles where user_id=$1',[cora])
+  await migrate()
+  const repaired = await codeFor(cora)
+  assert.match(repaired,/^[A-F0-9]{8}$/)
+  await migrate()
+  assert.equal(await codeFor(cora),repaired)
+  assert.deepEqual(await rpc(alice,'home'),before)
+  assert.equal(await codeFor(bob),bb)
+  assert.equal(await status(bob,id),'pending')
+  await ok(bob,'accept',{id})
+})
+
+test('anonymous upgrades get a stable ID before first use and deleted accounts cannot trade',async () => {
+  const user = crypto.randomUUID()
+  await sql('insert into auth.users(id,is_anonymous) values ($1,true)',[user])
+  await setPacks(user,50)
+  const profile = () => sql('select code from trade_profiles where user_id=$1',[user])
+  assert.deepEqual(await profile(),[])
+  await rejected(user,'home')
+  await sql('update auth.users set is_anonymous=false where id=$1',[user])
+  const [{code}] = await profile()
+  assert.match(code,/^[A-F0-9]{8}$/)
+  await sql('update auth.users set is_anonymous=false where id=$1',[user])
+  assert.equal(await codeFor(user),code)
+  await sql('update auth.users set deleted_at=now() where id=$1',[user])
+  await rejected(user,'home')
+  await rejected(alice,'lookup',{code})
+  await sql('update auth.users set deleted_at=null where id=$1',[user])
+  assert.equal(await codeFor(user),code)
+})
+
+test('a forced ID collision retries without reassigning either collector',async () => {
+  const user = crypto.randomUUID()
+  await db.exec(`
+    create temporary sequence forced_attempts;
+    create function pg_temp.duplicate_first() returns trigger language plpgsql as $$
+    begin
+      if nextval('pg_temp.forced_attempts') = 1 then
+        new.code := (select code from public.trade_profiles order by user_id limit 1);
+      end if;
+      return new;
+    end;
+    $$;
+    create trigger duplicate_first before insert on public.trade_profiles
+      for each row execute function pg_temp.duplicate_first();`)
+  try {
+    await sql('insert into auth.users(id) values ($1)',[user])
+    assert.equal((await sql('select last_value >= 2 as retried from pg_temp.forced_attempts'))[0].retried,true)
+    const own = await codeFor(user)
+    assert.match(own,/^[0-9A-F]{8}$/)
+    assert.equal(new Set([aa,bb,cc,own]).size,4)
+    await sql('select public.trade_assign_id($1)',[user])
+    assert.equal(await codeFor(user),own)
+    assert.equal(await codeFor(alice),aa)
+  } finally {
+    await db.exec('drop trigger duplicate_first on public.trade_profiles')
+  }
 })
 
 test('automatic ID and optional editable names are independent of pack eligibility',async () => {
@@ -110,7 +180,7 @@ test('automatic ID and optional editable names are independent of pack eligibili
   await sql('insert into auth.users values ($1)',[user])
   const [{code}] = await sql('select code from trade_profiles where user_id = $1',[user])
   assert.match(code,/^[A-F0-9]{8}$/)
-  assert.deepEqual(await rpc(user,'home'),{code,displayName:null,eligiblePacks:0,listings:[],offers:[]})
+  assert.deepEqual(await rpc(user,'home'),{code,displayName:null,eligiblePacks:0,listings:[],offers:[],lastSwapId:null})
   await ok(user,'name',{displayName:'  Alice  ',user_id:bob,code:bb})
   assert.equal((await rpc(user,'home')).displayName,'Alice')
   assert.equal((await rpc(bob,'home')).displayName,'Bob')
@@ -243,7 +313,7 @@ withListings('48-hour expiry and unlist/relist never revive old offers',async ()
 withListings('ten outgoing offers per collector, pending only',async () => {
   const ids = []
   for (let i=0;i<11;i++) {
-    const alt = card('other',String(i))
+    const alt = card('other','other-' + i)
     await put(cora,alt,2)
     await ok(cora,'list',alt)
     if (i < 10) ids.push(await send(alice,cc,a,alt))
@@ -276,7 +346,7 @@ withListings('acceptance rechecks the last copy and rolls back both sides on a l
 })
 
 withListings('transfer exactly one each, close conflicts, preserve totals and remove received wishes only',async () => {
-  await sql("insert into user_wishlist(user_id,set_id,card_id) values($1,'water','1'),($2,'fire','1'),($2,'grass','3')",[alice,bob])
+  await sql("insert into user_wishlist(user_id,set_id,card_id) values($1,'water','2'),($2,'fire','1'),($2,'grass','3')",[alice,bob])
   const id = await send(alice,bb,a,b)
   const conflict = await send(cora,aa,c,a)
   const other = await send(bob,cc,b,c)
@@ -306,7 +376,7 @@ withListings('transfer exactly one each, close conflicts, preserve totals and re
 })
 
 test('each last copy needs its own explicit approval; exhausted rows and conflicts disappear atomically',async () => {
-  await sql("update user_collection set quantity=1 where user_id=$1 and card_id='1'",[bob])
+  await sql("update user_collection set quantity=1 where user_id=$1 and card_id='2'",[bob])
   await ok(alice,'list',one)
   await ok(bob,'list',b)
   await ok(cora,'list',c)
@@ -333,7 +403,7 @@ test('each last copy needs its own explicit approval; exhausted rows and conflic
   assert.deepEqual((await rpc(bob,'home')).listings,[])
   assert.deepEqual(await inventory(),[
     {user_id:alice,set_id:'fire',card_id:'1',quantity:2},
-    {user_id:alice,set_id:'water',card_id:'1',quantity:2},
+    {user_id:alice,set_id:'water',card_id:'2',quantity:2},
     {user_id:bob,set_id:'fire',card_id:'solo',quantity:1},
     {user_id:bob,set_id:'water',card_id:'other',quantity:8},
     {user_id:cora,set_id:'grass',card_id:'3',quantity:2},
@@ -384,4 +454,50 @@ withListings('account deletion cascades without exposing old partner data',async
   await sql('delete from auth.users where id = $1',[alice])
   await rejected(cora,'lookup',{code:aa})
   assert.ok((await rpc(bob,'home')).offers.every(o => o.partner !== aa))
+})
+
+withListings('accepting a long-pending offer refreshes both collectors beyond the history limit',async () => {
+  const id = await send(alice,bb,a,b)
+  await sql(`insert into trade_offers(sender_id,recipient_id,give_set,give_card,get_set,get_card,
+      give_listing,get_listing,sender_confirmed_last,expires_at,decision)
+    select sender_id,recipient_id,give_set,give_card,get_set,get_card,give_listing,get_listing,
+      sender_confirmed_last,expires_at,'cancelled' from trade_offers cross join generate_series(1,55)
+    where id=$1`,[id])
+  await ok(bob,'accept',{id})
+  for (const user of [alice,bob]) {
+    const home=await rpc(user,'home')
+    assert.equal(home.lastSwapId,id)
+    assert.equal(home.offers[0].id,id)
+    assert.equal(home.offers.length,50)
+  }
+  assert.equal((await rpc(cora,'home')).lastSwapId,null)
+  assert.equal('lastSwapId' in await rpc(cora,'lookup',{code:aa}),false)
+})
+
+withListings('cross-set ID conflict is rejected before any transfer',async () => {
+  await put(bob,card('old',a.cardId),1)
+  const id=await send(alice,bb,a,b)
+  const before=await inventory()
+  await rejected(bob,'accept',{id})
+  assert.deepEqual(await inventory(),before)
+  assert.equal((await rpc(bob,'home')).lastSwapId,null)
+})
+
+test('a failed auxiliary trigger cannot block sign-up and the signed-in home request repairs it',async () => {
+  const user=crypto.randomUUID()
+  await db.exec(`
+    create function pg_temp.profile_unavailable() returns trigger language plpgsql as $$
+    begin raise exception 'Simulated interruption'; end; $$;
+    create trigger profile_unavailable before insert on public.trade_profiles
+      for each row execute function pg_temp.profile_unavailable();`)
+  try {
+    await sql('insert into auth.users(id) values($1)',[user])
+    assert.deepEqual(await sql('select code from trade_profiles where user_id=$1',[user]),[])
+  } finally {
+    await db.exec('drop trigger profile_unavailable on public.trade_profiles')
+  }
+  const id=await codeFor(user)
+  assert.match(id,/^[A-F0-9]{8}$/)
+  assert.equal(await codeFor(user),id)
+  assert.equal((await rpc(user,'home')).eligiblePacks,0)
 })

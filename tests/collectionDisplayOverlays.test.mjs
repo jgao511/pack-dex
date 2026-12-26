@@ -88,11 +88,12 @@ for (const [surface, api] of Object.entries({ desktop, mobile })) {
 
   for (const failed of [true, false]) {
     test(surface + (failed ? " failed" : " incomplete") + " final page retains acknowledged overlay", async t => {
-      const fullPage = Array.from({ length: 1000 }, (_, i) => rows[i % rows.length]);
+      const fullPage = rows.concat(Array.from({ length: 1000 - rows.length }, (_, i) => ({
+        set_id: "other", card_id: "other-" + i, quantity: 1,
+      })));
       const fixture = setup(t, from => from === 0 ? { data: fullPage }
         : { data: null, error: failed ? new Error("page failed") : null });
-      if (failed) await assert.rejects(fixture.display(), /page failed/);
-      else await fixture.display();
+      await assert.rejects(fixture.display(), failed ? /page failed/ : /Incomplete collection page/);
       assert.deepEqual(fixture.overlays(), [saved]);
     });
   }

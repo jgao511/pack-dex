@@ -1,7 +1,8 @@
 -- One copy for one copy. Existing collection, wishlist and profile tables are authoritative.
 begin;
+set local lock_timeout = '3s';
 
-create table public.trade_profiles (
+create table if not exists public.trade_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   code text not null unique check (code ~ '^[0-9A-F]{8}$'),
   -- Names can repeat. Reject control, invisible and direction override characters.
@@ -11,37 +12,66 @@ create table public.trade_profiles (
   )
 );
 
--- Accounts get a permanent ID before they visit the trade screen. Retry random
--- collisions against the unique constraint, including concurrent sign-ups.
-create function public.trade_assign_id(p_user uuid) returns void
+-- This marker is independent of the limited offer history and changes for both
+-- collectors on each committed swap. Revealed on the caller's home screen only.
+alter table public.trade_profiles add column if not exists last_swap_id uuid;
+
+-- A Supabase anonymous session also has an auth.uid(). Never allow a guest
+-- or a soft-deleted user to use an existing profile, even with an old token.
+create or replace function public.trade_is_permanent(p_user uuid) returns boolean
+language sql stable set search_path = '' as $$
+  select exists (select 1 from auth.users
+    where id = p_user and is_anonymous is not true and deleted_at is null)
+$$;
+
+-- Retry code collisions under the unique index. Repeated assignments to the
+-- same user leave the original ID and display name untouched.
+create or replace function public.trade_assign_id(p_user uuid) returns void
 language plpgsql set search_path = '' as $$
 begin
-  loop
+  for attempt in 1..12 loop
     insert into public.trade_profiles(user_id,code)
       values (p_user,upper(left(gen_random_uuid()::text,8)))
       on conflict do nothing;
-    exit when found or exists (select from public.trade_profiles where user_id = p_user);
+    if found or exists (select from public.trade_profiles where user_id = p_user) then
+      return;
+    end if;
   end loop;
+  raise exception 'Trade ID allocation exhausted';
 end;
 $$;
-create function public.trade_new_account() returns trigger
+create or replace function public.trade_new_account() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   perform public.trade_assign_id(new.id);
   return new;
+exception when others then
+  -- A transient failure in optional trading must not take sign-up down.
+  -- The authenticated home request retries provisioning after sign-up.
+  raise warning 'Trade ID allocation deferred (%)', sqlstate;
+  return new;
 end;
 $$;
-revoke all on function public.trade_assign_id(uuid), public.trade_new_account() from public, anon, authenticated;
-create trigger trade_new_account after insert on auth.users
-  for each row execute function public.trade_new_account();
+revoke all on function public.trade_is_permanent(uuid), public.trade_assign_id(uuid),
+  public.trade_new_account() from public, anon, authenticated;
+
+-- Install the trigger before backfilling so a concurrent sign-up cannot fall
+-- between the two operations. Account upgrades may update the same auth row.
+create or replace trigger trade_new_account
+  after insert or update of is_anonymous, deleted_at on auth.users
+  for each row when (new.is_anonymous is not true and new.deleted_at is null)
+  execute function public.trade_new_account();
 do $$
 begin
-  perform public.trade_assign_id(id) from auth.users;
+  perform public.trade_assign_id(u.id)
+    from auth.users u
+    where u.is_anonymous is not true and u.deleted_at is null
+      and not exists (select from public.trade_profiles p where p.user_id = u.id);
 end;
 $$;
 
 -- The same receipts as the welcome reward, bounded at the unlock threshold.
-create function public.trade_eligible_packs(p_user uuid) returns integer
+create or replace function public.trade_eligible_packs(p_user uuid) returns integer
 language sql stable set search_path = '' as $$
   select count(*)::integer from (
     select 1 from public.user_pack_open_events
@@ -51,7 +81,7 @@ language sql stable set search_path = '' as $$
 $$;
 revoke all on function public.trade_eligible_packs(uuid) from public, anon, authenticated;
 
-create table public.trade_listings (
+create table if not exists public.trade_listings (
   user_id uuid not null references public.trade_profiles(user_id) on delete cascade,
   set_id text not null check (length(trim(set_id)) between 1 and 120),
   card_id text not null check (length(trim(card_id)) between 1 and 200),
@@ -62,7 +92,7 @@ create table public.trade_listings (
 
 -- Going down to one copy always retires the listing, even if it started
 -- as a single and the owner later pulled another copy. Deletes cascade.
-create function public.trade_retire_listing() returns trigger
+create or replace function public.trade_retire_listing() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   delete from public.trade_listings
@@ -71,11 +101,11 @@ begin
 end;
 $$;
 revoke all on function public.trade_retire_listing() from public, anon, authenticated;
-create trigger trade_retire_listing after update of quantity on public.user_collection
+create or replace trigger trade_retire_listing after update of quantity on public.user_collection
   for each row when (new.quantity < old.quantity and new.quantity <= 1)
   execute function public.trade_retire_listing();
 
-create table public.trade_offers (
+create table if not exists public.trade_offers (
   id uuid primary key default gen_random_uuid(),
   sender_id uuid not null references public.trade_profiles(user_id) on delete cascade,
   recipient_id uuid not null references public.trade_profiles(user_id) on delete cascade,
@@ -93,20 +123,21 @@ create table public.trade_offers (
   check (sender_id <> recipient_id),
   check ((give_set, give_card) <> (get_set, get_card))
 );
-create index trade_offers_sent on public.trade_offers (sender_id, created_at desc);
-create index trade_offers_received on public.trade_offers (recipient_id, created_at desc);
+alter table public.trade_offers add column if not exists decided_at timestamptz;
+create index if not exists trade_offers_sent on public.trade_offers (sender_id, created_at desc);
+create index if not exists trade_offers_received on public.trade_offers (recipient_id, created_at desc);
 
 alter table public.trade_profiles enable row level security;
 alter table public.trade_listings enable row level security;
 alter table public.trade_offers enable row level security;
 
-create view public.trade_available_listings with (security_invoker = true) as
+create or replace view public.trade_available_listings with (security_invoker = true) as
   select l.*, c.quantity from public.trade_listings l
   join public.user_collection c using (user_id, set_id, card_id)
   where c.quantity > 0;
 
 -- Expiration and conflicting offers take effect immediately, without a cleanup job.
-create view public.trade_offer_state with (security_invoker = true) as
+create or replace view public.trade_offer_state with (security_invoker = true) as
   select o.*,
     case
       when o.decision is not null then o.decision
@@ -149,7 +180,7 @@ declare
   invalid_name constant jsonb := '{"ok":false,"error":"Choose a display name with 2–20 visible characters."}';
   confirm_last constant jsonb := '{"ok":false,"error":"Confirm that you want to trade your last copy."}';
 begin
-  if me is null then
+  if me is null or not public.trade_is_permanent(me) then
     return '{"ok":false,"error":"Sign in to trade."}';
   end if;
   if p_action is null or p_action not in ('home','name','lookup','list','unlist','send','accept','decline','cancel')
@@ -159,6 +190,10 @@ begin
 
   -- Check eligibility before any lookup to avoid exposing partner information.
   select * into profile from public.trade_profiles where user_id = me;
+  if not found and p_action = 'home' then
+    perform public.trade_assign_id(me);
+    select * into profile from public.trade_profiles where user_id = me;
+  end if;
   if not found then return '{"ok":false,"error":"Sign in to trade."}'; end if;
   eligible_packs := public.trade_eligible_packs(me);
   if eligible_packs < 50 and p_action not in ('home','name') then
@@ -171,7 +206,7 @@ begin
   if p_action in ('lookup','send') then
     target_code := upper(regexp_replace(p_args->>'code', '[[:space:]-]', '', 'g'));
     select user_id into partner_id from public.trade_profiles where code = target_code;
-    if partner_id is null then
+    if partner_id is null or not public.trade_is_permanent(partner_id) then
       return '{"ok":false,"error":"Trade ID not found. Check the ID and try again."}';
     end if;
     if partner_id = me then
@@ -199,6 +234,10 @@ begin
     end loop;
   end if;
 
+  -- The original read may have preceded an exchange waiting on the same lock.
+  if p_action = 'home' then
+    select * into profile from public.trade_profiles where user_id = me;
+  end if;
   if p_action = 'name' then
     if jsonb_typeof(p_args->'displayName') is distinct from 'string' then return invalid_name; end if;
     begin
@@ -210,7 +249,8 @@ begin
     end;
     return '{"ok":true}';
   end if;
-  if p_action in ('send','accept') and public.trade_eligible_packs(partner_id) < 50 then
+  if p_action in ('send','accept') and
+      (not public.trade_is_permanent(partner_id) or public.trade_eligible_packs(partner_id) < 50) then
     return '{"ok":false,"error":"This collector has not unlocked trading yet."}';
   end if;
 
@@ -225,19 +265,19 @@ begin
     if p_action = 'lookup' then return result; end if;
 
     -- Keep all active offers and a bounded history. "Give" always means the viewer's side.
-    return result || jsonb_build_object('eligiblePacks',eligible_packs,'offers', (
+    return result || jsonb_build_object('eligiblePacks',eligible_packs,'lastSwapId',profile.last_swap_id,'offers', (
       select coalesce(jsonb_agg(jsonb_build_object(
         'id', t.id, 'direction', case when t.outgoing then 'outgoing' else 'incoming' end,
         'partner', p.code, 'partnerName', p.display_name,
         'give', case when t.outgoing then t.sent else t.requested end,
         'get', case when t.outgoing then t.requested else t.sent end,
         'status', t.status, 'expiresAt', t.expires_at, 'createdAt', t.created_at
-      ) order by t.created_at desc, t.id), '[]'::jsonb)
+      ) order by coalesce(t.decided_at,t.created_at) desc, t.id), '[]'::jsonb)
       from (
         select o.*, o.sender_id = me as outgoing,
           jsonb_build_object('setId',o.give_set,'cardId',o.give_card) as sent,
           jsonb_build_object('setId',o.get_set,'cardId',o.get_card) as requested,
-          row_number() over (partition by (o.status = 'pending') order by o.created_at desc, o.id) as pos
+          row_number() over (partition by (o.status = 'pending') order by coalesce(o.decided_at,o.created_at) desc, o.id) as pos
         from public.trade_offer_state o where me in (o.sender_id,o.recipient_id)
       ) t join public.trade_profiles p on p.user_id = case when t.outgoing then t.recipient_id else t.sender_id end
       where t.status = 'pending' or t.pos <= 50
@@ -317,6 +357,14 @@ begin
       where (user_id,set_id,card_id) = (me,offer.get_set,offer.get_card) and quantity = 1
     ) then return confirm_last; end if;
 
+    -- Legacy accounts also enforce uniqueness by card_id across all sets.
+    -- Reject an inconsistent catalog reference before either debit.
+    if exists (
+      select from public.user_collection
+      where (user_id = me and card_id = offer.give_card and set_id <> offer.give_set)
+         or (user_id = partner_id and card_id = offer.get_card and set_id <> offer.get_set)
+    ) then return invalid_card; end if;
+
     -- Delete exhausted rows outright. The FK and quantity trigger retire
     -- affected listings and all offers tied to their old listing IDs.
     with exhausted as (
@@ -341,6 +389,9 @@ begin
     delete from public.user_wishlist where (user_id,set_id,card_id) in
       ((me,offer.give_set,offer.give_card),(partner_id,offer.get_set,offer.get_card));
 
+    update public.trade_profiles set last_swap_id = requested_id
+      where user_id in (me,partner_id);
+
     -- Reconcile the two current unique counts without touching pack or pull history.
     insert into public.user_profile_stats(user_id,unique_cards)
       select user_id,count(*)::integer from public.user_collection
@@ -348,7 +399,7 @@ begin
       on conflict (user_id) do update set unique_cards = excluded.unique_cards, updated_at = now();
   end if;
 
-  update public.trade_offers set decision = case p_action
+  update public.trade_offers set decided_at = clock_timestamp(), decision = case p_action
     when 'accept' then 'accepted' when 'decline' then 'declined' when 'cancel' then 'cancelled' end
     where id = requested_id;
   return '{"ok":true}';
