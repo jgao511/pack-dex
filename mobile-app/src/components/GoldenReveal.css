@@ -1,0 +1,71 @@
+.golden-reveal {
+  z-index: 35;
+  pointer-events: none;
+  contain: strict;
+}
+
+.golden-reveal,
+.golden-reveal > canvas,
+.golden-reveal-backdrop,
+.golden-reveal-surface,
+.golden-reveal-surface > * {
+  position: absolute;
+  inset: 0;
+}
+
+.golden-reveal > canvas,
+.golden-reveal-surface img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.golden-reveal-backdrop {
+  background: linear-gradient(transparent, rgba(12, 7, 30, .97) 11%, rgba(14, 6, 29, .99) 65%, rgba(9, 4, 27, .89));
+}
+
+/* Keep the bitmap at presentation size. The flight uses transforms only. */
+.golden-reveal-card {
+  position: absolute;
+  width: 280px;
+  aspect-ratio: .716;
+  top: calc(-140px / .716);
+  left: -140px;
+  will-change: transform;
+  box-shadow: 0 32px 64px #0007;
+}
+
+.golden-reveal-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 46px rgba(255, 138, 34, .85), 0 0 12px #ffdf78;
+  opacity: var(--ember);
+}
+
+.golden-reveal-surface {
+  border-radius: inherit;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.golden-reveal-face {
+  visibility: hidden;
+}
+
+.golden-reveal-gloss {
+  background: linear-gradient(141deg, #fffadc90, transparent 40%, #ffa86d09 76%, #ffc4db55);
+  mix-blend-mode: screen;
+}
+
+.golden-reveal-band {
+  background: linear-gradient(118deg, transparent 24%, #ff7e3c17 33%, #fcad6040 41%, #f7ccfa80 45%, #ffffffe0 48%, #fffcddaa 49%, #fff2b950 51%, #ffa49010 54%, #ffffff30 57%, transparent 61%);
+  mix-blend-mode: screen;
+  background-size: 300% 100%;
+}
+
+.golden-reveal-rim {
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #fff4d3, inset 0 0 2px 1px #ffdf88, inset 0 0 8px #ffa124a1;
+}

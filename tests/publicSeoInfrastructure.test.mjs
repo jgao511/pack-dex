@@ -330,7 +330,7 @@ test("public crawl snapshots expose substantive visible content and normal set l
   assert.doesNotMatch(setHeader, /public-snapshot__product-tabs|How It Works|FAQ|About/);
   assert.match(setSnapshot, /<main id="main-content" class="public-snapshot__main">\s*<section class="public-snapshot__pack-ready"/);
   assert.doesNotMatch(setSnapshot, /public-snapshot__breadcrumbs|aria-label="Breadcrumb"/);
-  assert.match(setSnapshot, /<span>Pack Ready<\/span>/);
+  assert.doesNotMatch(setSnapshot, /<span>Pack Ready<\/span>/);
   assert.match(setSnapshot, /<h1 id="pack-ready-title">151<\/h1>/);
   assert.match(setSnapshot, />Open Pack<\/a>/);
   assert.doesNotMatch(setSnapshot, /Set Overview/);
@@ -343,7 +343,7 @@ test("public crawl snapshots expose substantive visible content and normal set l
   assert.match(setSnapshot, /Pikachu/);
   assert.doesNotMatch(setSnapshot, /PackDex Simulation Notes|Rarities in (?:the )?PackDex|Premium pool|configured subset position|internal simulation rules|internal slot-selection logic/i);
   assert.doesNotMatch(setSnapshot, /Ã|Â|�/);
-  assert.ok(setSnapshot.indexOf("Pack Ready") < setSnapshot.indexOf("About 151"));
+  assert.ok(setSnapshot.indexOf('id="pack-ready-title"') < setSnapshot.indexOf("About 151"));
   assert.ok(setSnapshot.indexOf("About 151") < setSnapshot.indexOf("151 Collection"));
   assert.ok(setSnapshot.indexOf("151 Collection") < setSnapshot.indexOf("151 Card Catalog and Checklist"));
 

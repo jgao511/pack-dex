@@ -1,0 +1,63 @@
+.god-pack-wave {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  contain: strict;
+  pointer-events: none;
+}
+.god-pack-wave .wave-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 54px, #0e081f 160px, #100820 75%, #09041bcc);
+}
+.god-pack-wave .wave-scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+}
+.god-pack-wave .wave-cards {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.god-pack-wave .wave-card {
+  position: relative;
+  aspect-ratio: .716;
+  border-radius: 5%;
+  box-shadow: 0 10px 24px #0c031d70;
+}
+.god-pack-wave img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.god-pack-wave .wave-rim {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px #fff7c2, 0 0 9px #ffbc45ba, inset 0 0 7px #ffd35d;
+  background: radial-gradient(ellipse 87% 12% at 50% 0, #fff7bc, #ffad3060 40%, transparent);
+}
+.god-pack-wave .wave-card:nth-child(n+6) .wave-rim {
+  background: radial-gradient(ellipse 87% 12% at 50% 100%, #fff7bc, #ffad3060 40%, transparent);
+}
+.god-pack-wave .wave-shine {
+  position: absolute;
+  inset: 0 -75%;
+  background: linear-gradient(116deg, transparent 25%, #ffbd430a 35%, #ffd16859 46%, #ffffd9ce 49.6%, #ffebaf3b 54%, transparent 70%);
+}
+.god-pack-wave .wave-dust {
+  position: absolute;
+  width: 20%;
+  aspect-ratio: .72;
+  transform-origin: 50% 0;
+}

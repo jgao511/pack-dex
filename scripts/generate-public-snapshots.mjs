@@ -297,7 +297,6 @@ function renderSetSnapshot(entry) {
   const content = `
     <section class="public-snapshot__pack-ready" aria-labelledby="pack-ready-title">
       <div class="public-snapshot__pack-title">
-        <span>Pack Ready</span>
         <img class="public-snapshot__opening-logo" src="/set-logos/${escapeHtml(set.setFolder)}.png" alt="${escapeHtml(set.name)} set logo" />
         <h1 id="pack-ready-title">${escapeHtml(set.name)}</h1>
       </div>

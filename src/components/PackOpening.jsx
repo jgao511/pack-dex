@@ -87,7 +87,6 @@ function PackOpening({
   return (
     <section className="opening-screen" data-packdex-real-content="pack-ready">
       <div className="opening-title">
-        <span className="set-mark">Pack Ready</span>
         <SetLogo set={set} />
         {set.previewNote && <p className="opening-preview-note">{set.previewNote}</p>}
       </div>

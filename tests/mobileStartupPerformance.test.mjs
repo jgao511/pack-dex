@@ -41,7 +41,13 @@ test("React mobile shell is not gated by account hydration", async () => {
   assert.match(app, /\.finally\(\(\) => \{[\s\S]*?finishInitialHydration\(\)/);
   assert.match(app, /\.\.\.candidateSets\.map\(\(set\) => getSetLogoUrl\(set\)\)/);
   assert.doesNotMatch(app, /PRELOAD_CARD_LIMIT_PER_SET/);
-  const idleWarmup = app.match(/useEffect\(\(\) => \{[\s\S]*?const candidateSets[\s\S]*?\}, \[activeTab,[\s\S]*?\);/)?.[0] || "";
+  // Inspect only the idle effect. The active reveal also renders card images.
+  const candidates = app.indexOf("const candidateSets =");
+  const start = app.lastIndexOf("useEffect(() => {", candidates);
+  const end = app.indexOf("}, [activeTab,", candidates);
+  assert.ok(start >= 0 && start < candidates && candidates < end);
+  const idleWarmup = app.slice(start, end);
+  assert.match(idleWarmup, /preloadImages\(urls,/);
   assert.doesNotMatch(idleWarmup, /getCardBackUrl\(\)/);
   assert.doesNotMatch(idleWarmup, /getPackCardImageUrl/);
 });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getSwipeReleaseAction, getSwipeTransform } from "../../lib/revealStyle.js";
 import "./SwipeRevealSurface.css";
 
@@ -33,6 +33,8 @@ function SwipeRevealSurface({
   onDismiss,
   renderCard,
   getCardClassName,
+  isRareHit,
+  RareReveal,
   className = "",
   progressClassName = "",
   instructionClassName = "",
@@ -49,8 +51,15 @@ function SwipeRevealSurface({
   const [isDragging, setIsDragging] = useState(false);
   const [isRepositioning, setIsRepositioning] = useState(false);
   const [exitDirection, setExitDirection] = useState("");
+  const [lastCelebrated, setLastCelebrated] = useState(-1);
+  const finishCelebration = useCallback(() => setLastCelebrated(activeIndex), [activeIndex]);
   const card = cards[activeIndex];
   const nextCard = cards[activeIndex + 1];
+
+  useEffect(() => {
+    // Re-enabling motion while a card is visible must not replay its entrance.
+    if (RareReveal && reducedMotion) finishCelebration();
+  }, [RareReveal, reducedMotion, finishCelebration]);
 
   useEffect(() => {
     pointerRef.current = null;
@@ -73,6 +82,10 @@ function SwipeRevealSurface({
 
   if (!card) return null;
 
+  // A drag may be cancelled. Never signal an upcoming hit before it is active.
+  const effectsEnabled = RareReveal && !reducedMotion;
+  const celebrating = effectsEnabled && lastCelebrated < activeIndex && isRareHit?.(card, activeIndex);
+  const locked = isAnimating || exitDirection || celebrating;
   const isFinal = activeIndex === cards.length - 1;
   const exitTransform = exitDirection === "left"
     ? "translate3d(-135vw, -4vh, 0) rotateZ(-18deg)"
@@ -90,7 +103,7 @@ function SwipeRevealSurface({
   }
 
   function requestDismiss(direction = "right") {
-    if (isAnimating || exitDirection) return;
+    if (locked) return;
     setIsDragging(false);
     setExitDirection(direction);
     exitTimerRef.current = window.setTimeout(() => {
@@ -102,7 +115,7 @@ function SwipeRevealSurface({
   }
 
   function handlePointerDown(event) {
-    if (isAnimating || exitDirection || (event.pointerType === "mouse" && event.button !== 0)) return;
+    if (locked || (event.pointerType === "mouse" && event.button !== 0)) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture?.(event.pointerId);
     pointerRef.current = {
@@ -150,7 +163,10 @@ function SwipeRevealSurface({
   }
 
   return (
-    <section className={joinClasses("packdex-swipe-reveal", className)} aria-live="polite">
+    <section className={joinClasses(
+      "packdex-swipe-reveal", className,
+      celebrating && "is-rare-reveal"
+    )} aria-live="polite">
       <p className={joinClasses("packdex-swipe-reveal__progress", progressClassName)} role="status">
         {activeIndex + 1} / {cards.length}
       </p>
@@ -180,9 +196,10 @@ function SwipeRevealSurface({
             exitDirection && "is-exiting"
           )}
           type="button"
+          aria-disabled={celebrating || undefined}
           aria-label={`Card ${activeIndex + 1} of ${cards.length}. Swipe left, right, or up${isFinal ? " to finish the pack" : " to reveal the next card"}.`}
           style={{
-            transform,
+            transform: celebrating ? undefined : transform,
             "--foil-shift-x": `${50 + Math.max(-35, Math.min(35, drag.x / 5))}%`,
             "--foil-shift-y": `${50 + Math.max(-30, Math.min(30, drag.y / 5))}%`,
           }}
@@ -204,6 +221,7 @@ function SwipeRevealSurface({
             {renderCard(card, activeIndex, { isCurrent: true, isFinal })}
           </span>
         </button>
+        {celebrating && <RareReveal key={activeIndex} onFinish={finishCelebration} />}
       </div>
       <p className={joinClasses("packdex-swipe-reveal__instruction", instructionClassName)}>
         {isFinal ? "Swipe the final card to finish" : "Swipe the card to reveal the next card"}

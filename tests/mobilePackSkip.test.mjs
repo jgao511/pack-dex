@@ -29,7 +29,9 @@ test("automatic reveal ignores card input and completes only from its scheduled 
   );
 
   assert.match(automaticEffect, /activeRevealStyle === "automatic"/);
-  assert.match(automaticEffect, /pack\.forEach\(\(card, index\) =>/);
+  assert.match(automaticEffect, /scheduleRevealTimer\(cycle, \(\) => advance\(0\), revealStartDelay\)/);
+  assert.match(automaticEffect, /scheduleRevealTimer\(cycle, \(\) => advance\(index \+ 1\)/);
+  assert.match(automaticEffect, /startSpotlight\(cycle, index, revealPlan\[index\], \(\) => resume\(true\)\)/);
   assert.match(automaticEffect, /showCompletedPackSummary\(\)/);
   assert.match(source, /if \(isRevealing\) \{\s*if \(isTapReveal\)/);
 });
@@ -62,6 +64,8 @@ test("pack persistence and Open Another are claimed exactly once", async () => {
   assert.doesNotMatch(beginReveal, /startPackPersistence/);
   assert.match(completeReveal, /completionClaimed/);
   assert.match(completeReveal, /startPackPersistence\(pack, selectedSet\)/);
+  assert.match(completeReveal, /startPackPersistence\(pack, selectedSet\)[\s\S]*setFinale\(\{ finish \}\)/);
+  assert.equal(completeReveal.match(/startPackPersistence\(/g)?.length, 1);
   assert.match(persistence, /claimPackPersistence\(savedPackKeyRef\.current, saveKey\)/);
   assert.match(openAnother, /openAnotherLockRef\.current \|\| packOpeningOperationRef\.current \|\| packSavePendingRef\.current/);
   assert.match(openAnother, /openAnotherLockRef\.current = true/);

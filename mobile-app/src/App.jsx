@@ -88,6 +88,10 @@ import { openPrivacyChoices } from "../../src/lib/privacyChoices.js";
 import { loadGuestLifetimePacks, recordGuestCompletedPack } from "./lib/guestPackStats.js";
 import { getRarityVisualClass, isRarePlusVisual } from "./utils/rarityPresentation.js";
 import InspectionBorderGlow from "../../src/components/InspectionBorderGlow.jsx";
+import GoldenReveal, { GOLDEN_DURATION_MS } from "./components/GoldenReveal.jsx";
+import SwipeRareReveal from "./components/SwipeRareReveal.jsx";
+import { buildRevealPlan, isFullGodPack } from "./lib/revealEffects.js";
+import GodPackWave from "./components/GodPackWave.jsx";
 import SwipeRevealSurface from "../../src/components/reveal/SwipeRevealSurface.jsx";
 import { getInspectionGlowStrength } from "../../src/utils/inspectionGlow.js";
 import { addWishlistCard, getWishlistKey, loadWishlist, removeWishlistCard, resolveCatalogWishlistItem } from "./lib/wishlist.js";
@@ -1293,6 +1297,7 @@ function RevealStyleOptions({ value, onChange, compact = false }) {
 
 function SwipeRevealDeck({
   pack,
+  revealPlan,
   selectedSet,
   activeIndex,
   isAnimating,
@@ -1301,6 +1306,8 @@ function SwipeRevealDeck({
   return (
     <SwipeRevealSurface
       cards={pack}
+      RareReveal={SwipeRareReveal}
+      isRareHit={(_, index) => revealPlan[index] === "focus" || revealPlan[index] === "quick"}
       activeIndex={activeIndex}
       isAnimating={isAnimating}
       onDismiss={onDismiss}
@@ -1311,12 +1318,16 @@ function SwipeRevealDeck({
       underCardClassName="swipe-under-card"
       primaryCardClassName="reveal-card swipe-primary-card"
       cardFaceClassName="swipe-card-face"
-      getCardClassName={(card) => `${getRarityVisualClass(card, selectedSet)} ${isFoilHit(card, selectedSet) ? "is-hit" : ""}`}
-      renderCard={(card, index, { isFinal }) => (
+      getCardClassName={(card, index) => index === activeIndex ? [
+        getRarityVisualClass(card, selectedSet),
+        isFoilHit(card, selectedSet) && "is-hit",
+      ].filter(Boolean).join(" ") : ""}
+      renderCard={(card, index, { isCurrent, isFinal }) => (
         <CardImage
+          key={index}
           card={card}
           set={selectedSet}
-          withEffects={isFoilHit(card, selectedSet)}
+          withEffects={isCurrent && isFoilHit(card, selectedSet)}
           celebrateReveal={false}
           isFinal={isFinal}
           loading="eager"
@@ -1336,6 +1347,10 @@ function PackScreen({
   stage,
   revealedCount,
   revealedCardIndexes,
+  revealPlan,
+  revealGridRef,
+  spotlight,
+  finale,
   packImagesReady,
   revealStyle,
   activeRevealStyle,
@@ -1361,6 +1376,7 @@ function PackScreen({
   tutorialMode = false,
   onTutorialContinue,
 }) {
+  const stageRef = useRef(null);
   useEffect(() => {
     if (stage !== "ready" || !selectedSet || !pack?.length) return undefined;
     const frame = window.requestAnimationFrame(() => {
@@ -1400,11 +1416,11 @@ function PackScreen({
     : null;
   const featuredPull = isSummary ? selectFeaturedPull(pack, selectedSet) : null;
   return (
-    <section className={`pack-stage is-${stage} reveal-mode-${currentRevealStyle} ${tutorialMode ? "is-onboarding-tutorial" : ""}`}>
+    <section ref={stageRef} className={`pack-stage is-${stage} reveal-mode-${currentRevealStyle} ${tutorialMode ? "is-onboarding-tutorial" : ""}`}>
       {isReady ? (
         <>
           <div className="pack-ready-artwork">
-            <span className="eyebrow">Pack Ready</span>
+            {__PACKDEX_NATIVE_BUILD__ && <span className="eyebrow">Pack Ready</span>}
             <SetLogo set={selectedSet} className="pack-logo" loading="eager" fetchPriority="high" />
             <div className="card-stack is-floating" aria-hidden="true">
               <div><CardBackImage /></div>
@@ -1497,11 +1513,16 @@ function PackScreen({
         <SetLogo set={selectedSet} className="pack-logo pack-logo-compact" />
       )}
 
-      {isTapReveal && packImagesReady && revealedCardIndexes?.size === 0 && <p className="reveal-helper-copy tap-reveal-instruction">Tap each card to reveal</p>}
+      {isTapReveal && packImagesReady && (
+        <p className="reveal-helper-copy tap-reveal-instruction" aria-hidden={revealedCardIndexes.size > 0}>
+          Tap each card to reveal
+        </p>
+      )}
 
       {isSwipeReveal && packImagesReady && (
         <SwipeRevealDeck
           pack={pack}
+          revealPlan={revealPlan}
           selectedSet={selectedSet}
           activeIndex={swipeDismissedCount}
           isAnimating={revealAnimationRunning}
@@ -1511,6 +1532,7 @@ function PackScreen({
 
       {(isSummary || (isRevealing && !isSwipeReveal)) && (
         <div
+          ref={revealGridRef}
           className={`reveal-grid ${isSummary ? "is-summary-grid" : "is-reveal-grid"} count-${pack.length}`}
           aria-live="polite"
         >
@@ -1527,14 +1549,15 @@ function PackScreen({
 
             return (
               <button
-                className={`reveal-card ${getRarityVisualClass(card, selectedSet)} ${isVisible ? "is-revealed" : ""} ${isFinal ? "is-final" : ""} ${isFeatured ? "is-featured" : ""} ${
+                className={`reveal-card ${isVisible ? getRarityVisualClass(card, selectedSet) : ""} ${isVisible ? "is-revealed" : ""} ${isFinal ? "is-final" : ""} ${isFeatured ? "is-featured" : ""} ${
                   isVisible && isHit ? "is-hit" : ""
                 } ${
-                  isRevealing && isVisible && isHit ? "is-reveal-celebration" : ""
+                  isRevealing && isVisible && isHit && !isFullGodPack(pack) ? "is-reveal-celebration" : ""
                 }`}
                 type="button"
                 key={`${packInstanceId}-${card.id || card.name}-${index}`}
                 style={{
+                  visibility: isRevealing && spotlight?.index === index ? "hidden" : undefined,
                   "--deal-index": index,
                   "--deal-delay": `${index * CARD_DEAL_STAGGER_MS}ms`,
                   "--reveal-delay": `${getMobileRevealDelay(index, pack.length)}ms`,
@@ -1558,13 +1581,13 @@ function PackScreen({
                   <span className="reveal-card-back">
                     <CardBackImage />
                   </span>
-                  <span className="reveal-card-face">
+                  <span className="reveal-card-face" aria-hidden={!isVisible}>
                     {isNewPull && <span className="new-pull-badge">NEW</span>}
                     <CardImage
                       card={card}
                       set={selectedSet}
                       withEffects={isVisible && isFoilHit(card, selectedSet)}
-                      celebrateReveal={isRevealing && isVisible && isHit}
+                      celebrateReveal={isRevealing && isVisible && isHit && !isFullGodPack(pack)}
                       isFinal={isFinal}
                       loading="eager"
                       fetchPriority="high"
@@ -1575,6 +1598,27 @@ function PackScreen({
             );
           })}
         </div>
+      )}
+
+      {isRevealing && finale && (
+        <GodPackWave
+          stage={stageRef.current}
+          grid={revealGridRef.current}
+          pack={pack}
+          set={selectedSet}
+          onComplete={finale.finish}
+        />
+      )}
+
+      {isRevealing && spotlight && (
+        <GoldenReveal
+          key={spotlight.index}
+          source={spotlight.source}
+          faceSrc={getPackCardImageUrl(pack[spotlight.index], selectedSet)}
+          backSrc={getCardBackUrl()}
+          speed={spotlight.speed}
+          onComplete={spotlight.finish}
+        />
       )}
 
       {isSummary && tutorialMode && (
@@ -2857,6 +2901,11 @@ function MobileApp({
   const [revealedCardIndexes, setRevealedCardIndexes] = useState(() => new Set());
   const [swipeDismissedCount, setSwipeDismissedCount] = useState(0);
   const [revealAnimationRunning, setRevealAnimationRunning] = useState(false);
+  const [spotlight, setSpotlight] = useState(null);
+  const [finale, setFinale] = useState(null);
+  const revealGridRef = useRef(null);
+  const tapOrder = pack.isGodPack && activeRevealStyle === "tap" ? revealedCardIndexes : null;
+  const revealPlan = useMemo(() => buildRevealPlan(pack, selectedSet, tapOrder), [pack, selectedSet, tapOrder]);
   const [packImagesReady, setPackImagesReady] = useState(false);
   const [isPackSavePending, setIsPackSavePending] = useState(false);
   const [isOpenAnotherLocked, setIsOpenAnotherLocked] = useState(false);
@@ -3102,6 +3151,8 @@ function MobileApp({
   function clearTutorialPackState() {
     packImagePreloadIdRef.current += 1;
     clearRevealTimers();
+    finishActiveRevealCycle();
+    resetRevealInteractionState();
     setPackImagesReady(false);
     setPackStage("sets");
     setSelectedSet(null);
@@ -4355,27 +4406,58 @@ function MobileApp({
     const dealCompleteDelay = Math.max(0, (pack.length - 1) * CARD_DEAL_STAGGER_MS) + CARD_DEAL_ANIMATION_MS;
     const revealStartDelay = dealCompleteDelay + WAIT_AFTER_DEAL_MS;
 
-    pack.forEach((card, index) => {
-      const revealDelay = revealStartDelay + getMobileRevealDelay(index, pack.length);
-
-      scheduleRevealTimer(cycle, () => {
-        setRevealedCount(index + 1);
-        markCardRevealed(index, pack.length);
-      }, revealDelay);
-    });
-
-    const totalDelay = revealStartDelay + getMobileRevealDelay(pack.length - 1, pack.length) + CARD_FLIP_ANIMATION_MS;
-
-    scheduleRevealTimer(cycle, () => {
-      clearRevealTimers();
-      finishActiveRevealCycle();
-      showCompletedPackSummary();
-    }, totalDelay + SUMMARY_AFTER_LAST_CARD_MS);
-
+    // Only schedule the next card after the current hit lands. Background
+    // tabs can throttle both timers and frames, so a fixed end time can race.
+    function advance(index) {
+      setRevealedCount(index + 1);
+      markCardRevealed(index, pack.length);
+      const last = index === pack.length - 1;
+      const resume = (afterSpotlight) => {
+        if (last) {
+          scheduleRevealTimer(cycle, () => {
+            clearRevealTimers();
+            finishActiveRevealCycle();
+            showCompletedPackSummary();
+          }, SUMMARY_AFTER_LAST_CARD_MS + (afterSpotlight ? 0 : CARD_FLIP_ANIMATION_MS));
+          return;
+        }
+        const gap = getMobileRevealDelay(index + 1, pack.length) - getMobileRevealDelay(index, pack.length);
+        scheduleRevealTimer(cycle, () => advance(index + 1), afterSpotlight ? 180 : gap);
+      };
+      if (!startSpotlight(cycle, index, revealPlan[index], () => resume(true))) {
+        resume(false);
+      }
+    }
+    scheduleRevealTimer(cycle, () => advance(0), revealStartDelay);
     return () => {
       clearRevealTimers();
     };
-  }, [activeRevealStyle, onboardingStep, pack, packImagesReady, packStage, selectedSet]);
+  }, [activeRevealStyle, onboardingStep, pack, packImagesReady, packStage, selectedSet, revealPlan]);
+
+  function startSpotlight(cycle, index, effect, resume) {
+    if (effect !== "focus" && effect !== "quick") return false;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
+    const source = revealGridRef.current?.children[index];
+    if (!source || !source.querySelector(".reveal-card-face img")?.naturalWidth) return false;
+
+    const speed = effect === "quick" ? 1.55 : 1;
+    revealAnimationLockRef.current = true;
+    setRevealAnimationRunning(true);
+    const finish = () => {
+      if (revealCycleRef.current !== cycle || cycle.phase !== "revealing" || cycle.finishSpotlight !== finish) return;
+      cycle.finishSpotlight = null;
+      clearRevealTimers();
+      setSpotlight(null);
+      revealAnimationLockRef.current = false;
+      setRevealAnimationRunning(false);
+      resume();
+    };
+    cycle.finishSpotlight = finish;
+    setSpotlight({ index, source, speed, finish });
+    // Recover if the browser suspends requestAnimationFrame mid-reveal.
+    scheduleRevealTimer(cycle, finish, GOLDEN_DURATION_MS / speed + 500);
+    return true;
+  }
 
   function persistSessionCollection(nextCollection) {
     if (!user) saveCollection(nextCollection);
@@ -4391,6 +4473,8 @@ function MobileApp({
   }
 
   function resetRevealInteractionState() {
+    setSpotlight(null);
+    setFinale(null);
     const emptyReveals = new Set();
     revealedCardIndexesRef.current = emptyReveals;
     swipeDismissedCountRef.current = 0;
@@ -4405,11 +4489,23 @@ function MobileApp({
     const cycle = revealCycleRef.current;
     if (cycle?.completionClaimed) return;
     if (cycle) cycle.completionClaimed = true;
+    // All cards are revealed. Queue the pack now in case the player closes
+    // the page during the wave. Only the results screen waits for the effect.
     startPackPersistence(pack, selectedSet);
-    packOpeningOperationRef.current = false;
-    openAnotherLockRef.current = false;
-    setIsOpenAnotherLocked(false);
-    setPackStage("summary");
+    const finish = () => {
+      if (revealCycleRef.current !== cycle || cycle?.summaryShown) return;
+      if (cycle) cycle.summaryShown = true;
+      setFinale(null);
+      packOpeningOperationRef.current = false;
+      openAnotherLockRef.current = false;
+      setIsOpenAnotherLocked(false);
+      setPackStage("summary");
+    };
+    if (isFullGodPack(pack) && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setFinale({ finish });
+    } else {
+      finish();
+    }
   }
 
   function markCardRevealed(index, totalCards = pack.length) {
@@ -4496,16 +4592,23 @@ function MobileApp({
     const result = markCardRevealed(index, pack.length);
     if (!result.changed) return false;
 
+    const effect = pack.isGodPack
+      ? buildRevealPlan(pack, selectedSet, result.revealedIndexes)[index]
+      : revealPlan[index];
+    const complete = () => {
+      finishActiveRevealCycle();
+      setRevealedCount(pack.length);
+      showCompletedPackSummary();
+    };
+    if (startSpotlight(cycle, index, effect, () => {
+      if (result.isComplete) scheduleRevealTimer(cycle, complete, SUMMARY_AFTER_LAST_CARD_MS);
+    })) return true;
     if (!result.isComplete) return true;
 
     revealAnimationLockRef.current = true;
     setRevealAnimationRunning(true);
     const animationDuration = CARD_FLIP_ANIMATION_MS + (index === pack.length - 1 ? 140 : 0);
-    finishInteractiveCardAnimation(cycle, () => {
-      finishActiveRevealCycle();
-      setRevealedCount(pack.length);
-      showCompletedPackSummary();
-    }, animationDuration + (result.isComplete ? SUMMARY_AFTER_LAST_CARD_MS : 0));
+    finishInteractiveCardAnimation(cycle, complete, animationDuration + SUMMARY_AFTER_LAST_CARD_MS);
     return true;
   }
 
@@ -5224,6 +5327,10 @@ function MobileApp({
                 stage={packStage}
                 revealedCount={revealedCount}
                 revealedCardIndexes={revealedCardIndexes}
+                revealPlan={revealPlan}
+                revealGridRef={revealGridRef}
+                spotlight={spotlight}
+                finale={finale}
                 packImagesReady={packImagesReady}
                 revealStyle={revealStyle}
                 activeRevealStyle={activeRevealStyle}
@@ -5376,6 +5483,10 @@ function MobileApp({
                   stage={packStage}
                   revealedCount={revealedCount}
                   revealedCardIndexes={revealedCardIndexes}
+                  revealPlan={revealPlan}
+                  revealGridRef={revealGridRef}
+                  spotlight={spotlight}
+                  finale={finale}
                   packImagesReady={packImagesReady}
                   revealStyle="automatic"
                   activeRevealStyle="automatic"

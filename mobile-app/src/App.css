@@ -720,6 +720,17 @@ button {
   box-shadow: 0 0 0 2px rgba(169, 147, 255, 0.55);
 }
 
+/* Leave the web selector its own row above wider set logos. */
+html:not(.capacitor-native) .pack-stage.is-ready:has(.pack-ready-reveal-select) {
+  padding-top: 40px;
+}
+
+html:not(.capacitor-native) .pack-ready-reveal-select {
+  width: auto;
+  min-width: 104px;
+  padding-right: 5px;
+}
+
 .pack-save-message {
   margin: 0.75rem auto 0;
   max-width: 34rem;
@@ -1084,6 +1095,10 @@ body.scanner-camera-active,
   min-height: 1.2em;
   font-size: 0.78rem;
   animation: revealInstructionIn 220ms ease-out both;
+}
+
+.tap-reveal-instruction[aria-hidden="true"] {
+  visibility: hidden;
 }
 
 .reveal-grid {

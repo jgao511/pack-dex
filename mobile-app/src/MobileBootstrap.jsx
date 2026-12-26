@@ -124,9 +124,9 @@ function MobilePackReadyBootstrap({ set, onBack, onNeedApp }) {
   const back = () => onBack();
 
   return (
-    <section className="pack-stage is-ready mobile-bootstrap-pack-ready" aria-label={`${set.name} Pack Ready`}>
+    <section className="pack-stage is-ready mobile-bootstrap-pack-ready" aria-label={`${set.name} ${__PACKDEX_NATIVE_BUILD__ ? "Pack Ready" : "booster pack"}`}>
       <div className="pack-ready-artwork">
-        <span className="eyebrow">Pack Ready</span>
+        {__PACKDEX_NATIVE_BUILD__ && <span className="eyebrow">Pack Ready</span>}
         <img className="pack-logo" src={`/set-logos/${set.setFolder || set.id}.png`} alt={`${set.name} logo`} loading="eager" fetchPriority="high" decoding="async" />
         <div className="card-stack is-floating" aria-hidden="true">
           <div><img src="/card-back.webp" alt="" decoding="async" /></div>

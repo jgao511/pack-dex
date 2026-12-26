@@ -1,0 +1,73 @@
+/* The stage and the card share one coordinate system across the entire phone. */
+.phone-shell:has(.swipe-reveal-mode.is-rare-reveal) .mobile-brand-header {
+  position: relative;
+  z-index: 6;
+}
+.phone-shell:has(.swipe-reveal-mode.is-rare-reveal) .screen-content {
+  overflow: hidden;
+}
+.swipe-reveal-mode.is-rare-reveal {
+  overflow: visible;
+}
+.swipe-reveal-mode.is-rare-reveal .swipe-deck-stage {
+  perspective: none;
+}
+.swipe-reveal-mode.is-rare-reveal .swipe-under-card {
+  visibility: hidden;
+}
+.swipe-reveal-mode.is-rare-reveal .swipe-primary-card,
+.swipe-rare-lens {
+  border-radius: 5%;
+  transform-origin: center;
+  transform: var(--swipe-rare-pose);
+  transition: none;
+  will-change: transform;
+  overflow: hidden;
+}
+.swipe-reveal-mode.is-rare-reveal .swipe-primary-card {
+  box-shadow: 0 18px 35px #03051aa1,
+    0 0 22px rgb(57 226 255 / var(--swipe-rare-aura)),
+    0 0 74px rgb(35 97 255 / var(--swipe-rare-aura));
+  filter: brightness(var(--swipe-rare-brightness));
+  cursor: default;
+}
+.swipe-rare-night, .swipe-rare-waves, .swipe-rare-light, .swipe-rare-lens {
+  position: absolute;
+  pointer-events: none;
+}
+.swipe-rare-night {
+  z-index: 1;
+  background: radial-gradient(ellipse at 50% 46%,#1d325f,#101636 49%,#0b0b20 79%);
+}
+.swipe-rare-waves, .swipe-rare-light {
+  mask-image: linear-gradient(180deg,transparent 57px,#000 106px);
+}
+.swipe-rare-waves { z-index: 2; }
+.swipe-rare-light { z-index: 5; }
+.swipe-rare-lens {
+  inset: 0;
+  z-index: 4;
+  mix-blend-mode: screen;
+  box-shadow: inset 0 0 2px 1px rgb(252 255 255 / var(--swipe-rare-aura)),
+    inset 0 0 8px rgb(41 212 255 / var(--swipe-rare-aura));
+}
+.swipe-rare-lens::before, .swipe-rare-lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.swipe-rare-lens::before {
+  background: linear-gradient(145deg,#67efffc2,#323deb9c 75%,#933dfd6e);
+  opacity: var(--wash);
+}
+.swipe-rare-lens::after {
+  --p: var(--sweep);
+  opacity: var(--foil);
+  background:
+    linear-gradient(114deg,transparent calc(var(--p) - 13%),#e2ffff52 calc(var(--p) - 4%),
+      #ffffffcb var(--p),#bff6ff97 calc(var(--p) + 2%),#94ccff2c calc(var(--p) + 5%),transparent calc(var(--p) + 15%)),
+    linear-gradient(114deg,transparent calc(var(--p) - 40%),#cb6dff4c calc(var(--p) - 31%),
+      #4b88e545 calc(var(--p) - 22%),#50ebff9c calc(var(--p) - 16%),#fbe9ab73 calc(var(--p) - 6%),
+      #fa89d67b calc(var(--p) + 4%),#587eff54 calc(var(--p) + 12%),#5eeaff88 calc(var(--p) + 17%),
+      transparent calc(var(--p) + 33%));
+}

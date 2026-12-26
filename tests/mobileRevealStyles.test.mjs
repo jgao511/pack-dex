@@ -102,7 +102,8 @@ test("automatic mode retains the existing timing effect without accepting skip i
   );
   assert.match(revealEffect, /activeRevealStyle === "automatic"/);
   assert.match(revealEffect, /getMobileRevealDelay\(index, pack\.length\)/);
-  assert.match(revealEffect, /runCardRevealHaptic\(card, index, cycle\)/);
+  assert.match(revealEffect, /markCardRevealed\(index, pack\.length\)/);
+  assert.doesNotMatch(revealEffect, /runCardRevealHaptic/);
   assert.doesNotMatch(source, /Tap anywhere to skip|skipPackReveal|isPackSkipReady/);
 });
 
@@ -128,7 +129,7 @@ test("interactive modes persist only after completion and complete the final car
   assert.match(swipeDismiss, /showCompletedPackSummary\(\)/);
 });
 
-test("swipe mode is a face-up stacked deck with no reveal or next-card buttons", async () => {
+test("swipe exposes the next face during a drag but only animates the active card", async () => {
   const [source, css, sharedSwipe, sharedSwipeCss] = await Promise.all([
     readFile(appUrl, "utf8"),
     readFile(cssUrl, "utf8"),
@@ -145,7 +146,11 @@ test("swipe mode is a face-up stacked deck with no reveal or next-card buttons",
   assert.match(sharedSwipe, /const nextCard = cards\[activeIndex \+ 1\]/);
   assert.match(sharedSwipe, /Swipe the card to reveal the next card/);
   assert.match(sharedSwipe, /is-repositioning/);
-  assert.doesNotMatch(swipeDeck, /CardBackImage|Reveal Card|Next Card|Tap the card/);
+  assert.match(sharedSwipe, /renderCard\(nextCard, activeIndex \+ 1, \{ isCurrent: false/);
+  assert.doesNotMatch(sharedSwipe, /approachingHit|is-rare-next/);
+  assert.match(swipeDeck, /index === activeIndex \? \[/);
+  assert.match(swipeDeck, /withEffects=\{isCurrent && isFoilHit/);
+  assert.doesNotMatch(swipeDeck, /Reveal Card|Next Card|Tap the card/);
   assert.doesNotMatch(swipeDeck, /is-reveal-celebration|celebrateReveal=\{true\}/);
   assert.match(css, /\.swipe-reveal-mode[\s\S]*?overscroll-behavior:\s*none;[\s\S]*?touch-action:\s*none;/);
   assert.match(css, /\.swipe-primary-card[\s\S]*?will-change:\s*transform;/);
@@ -155,7 +160,7 @@ test("swipe mode is a face-up stacked deck with no reveal or next-card buttons",
   assert.doesNotMatch(css.match(/\.swipe-primary-card\s*\{[\s\S]*?\}/)?.[0] || "", /\b(top|left):/);
 });
 
-test("second-to-last exposes the final card and the final card renders no under-card", async () => {
+test("second-to-last has an under-card and the final card has none", async () => {
   const [source, sharedSwipe] = await Promise.all([readFile(appUrl, "utf8"), readFile(sharedSwipeUrl, "utf8")]);
   const swipeDeck = functionSource(source, "SwipeRevealDeck", "PackScreen");
   assert.match(swipeDeck, /<SwipeRevealSurface/);

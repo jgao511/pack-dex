@@ -156,7 +156,6 @@ function ProductSetFacade({ set, onOpen }) {
         <strong><span>Pack</span><b>Dex</b></strong>
       </header>
       <section className="product-set-facade__stage">
-        <span className="product-boot-label">Pack Ready</span>
         <img className="product-set-facade__logo" src={`/set-logos/${set.setFolder}.png`} alt={`${set.name} logo`} />
         <div className="product-set-facade__cards" aria-label={`${set.name} booster pack`}>
           <img src="/card-back.webp" alt="" />
