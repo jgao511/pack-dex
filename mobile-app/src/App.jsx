@@ -1,5 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { getSetPickerGroup, getSetPickerGroupTitle, prioritizeAnniversary } from "../../src/lib/setPickerGroups.js";
+import TradeScreen from "./trade/TradeScreen.jsx";
+import { ProfileName, TradeHelp } from "./trade/TradeControls.jsx";
+import { localTradeLab, tradingEnabled, labRequest, useTrades } from "./trade/useTrades.js";
+import { cloudRowsToCollection } from "./lib/cloudCollection.js";
 import { Turnstile } from "react-turnstile";
 import DeleteAccountDialog from "./components/DeleteAccountDialog.jsx";
 import MobileOnboarding from "./components/MobileOnboarding.jsx";
@@ -1840,8 +1844,10 @@ function CollectionScreen({
   priceMap,
   priceStatus,
   valueScreenProps,
+  tradeProps,
+  startOnTrade,
 }) {
-  const [collectionTab, setCollectionTab] = useState("cards");
+  const [collectionTab, setCollectionTab] = useState(startOnTrade && tradingEnabled ? "trade" : "cards");
   const isSetDetailOpen = Boolean(selectedSetId);
 
   function showSetList() {
@@ -1853,10 +1859,11 @@ function CollectionScreen({
     <section className="collection-screen-mobile">
       <div className="mobile-screen-title">
         <span>Collection</span>
-        <h1>{collectionTab === "cards" ? "Set Collection" : collectionTab === "binders" ? "My Binders" : "Collection Value"}</h1>
+        <h1>{collectionTab === "cards" ? "Set Collection" : collectionTab === "binders" ? "My Binders" : collectionTab === "trade" ? "Trade" : "Collection Value"}</h1>
+        {tradingEnabled && collectionTab === "trade" && <TradeHelp/>}
       </div>
 
-      <div className="collection-subtabs-mobile">
+      <div className={tradingEnabled ? "collection-subtabs-mobile with-trade" : "collection-subtabs-mobile"}>
         <button
           className={[
             collectionTab === "cards" && !isSetDetailOpen ? "is-active" : "",
@@ -1878,6 +1885,10 @@ function CollectionScreen({
         <button className={collectionTab === "value" ? "is-active" : ""} type="button" onClick={() => { onSelectSet(null); setCollectionTab("value"); }}>
           Value
         </button>
+        {tradingEnabled && <button className={collectionTab === "trade" ? "is-active" : ""} type="button"
+          onClick={() => { onSelectSet(null); setCollectionTab("trade"); }}>
+          Trade{tradeProps.trades.incoming > 0 && <span className="tr-dot">{tradeProps.trades.incoming}</span>}
+        </button>}
       </div>
 
       {collectionTab === "cards" ? (
@@ -1912,6 +1923,8 @@ function CollectionScreen({
           onDeleteBinder={onDeleteBinder}
         />
       ) : (
+        tradingEnabled && collectionTab === "trade" ? <TradeScreen {...tradeProps} key={tradeProps.user?.id || "guest"}
+          onView={({ set, card }) => { setCollectionTab("cards"); onSelectSet(set); onInspectCard(card, set); }} /> :
         <ValueScreen {...valueScreenProps} />
       )}
     </section>
@@ -1926,7 +1939,7 @@ export function DelayedExploreFallback() {
   return <PackDexStartupAnimation delayed />;
 }
 
-function CardInspectModal({ item, collection, user, wishlistKeys, wishlistPendingKeys, wishlistMessage, onToggleWishlist, onLogin, onClose, priceMap, onLoadSpecies, onViewPokemon, onViewSet, onViewEra }) {
+function CardInspectModal({ item, collection, user, trades, wishlistKeys, wishlistPendingKeys, wishlistMessage, onToggleWishlist, onLogin, onClose, priceMap, onLoadSpecies, onViewPokemon, onViewSet, onViewEra }) {
   const [linkedSpecies, setLinkedSpecies] = useState([]);
   const inspectTiltFrameRef = useRef(null);
   const activeInspectPointerRef = useRef(null);
@@ -2174,7 +2187,16 @@ function CardInspectModal({ item, collection, user, wishlistKeys, wishlistPendin
           {!minimalPreview && <span>{set.name}</span>}
           {!minimalPreview && <p>{getDisplayRarity(card, set)}</p>}
           {!minimalPreview && <p>{ownedCount > 0 ? `Owned in PackDex x${ownedCount}` : "Not owned in your PackDex collection"}</p>}
-          {!minimalPreview && ownedCount === 0 && (
+          {tradingEnabled && !minimalPreview && user && ownedCount > 0 && !card.legacyQuarantine && trades?.unlocked && (
+          <>
+            <button type="button" className="secondary-action inspect-wishlist-action" disabled={trades.busy}
+              onClick={() => trades.toggle({ setId: set.id, cardId: String(card.id) })}>
+              {trades.listed({ setId: set.id, cardId: String(card.id) }) ? "Remove from trade" : "Mark for trade"}
+            </button>
+            {trades.error && <p role="alert">{trades.error}</p>}
+          </>
+        )}
+        {!minimalPreview && ownedCount === 0 && (
             <button
               className="secondary-action inspect-wishlist-action"
               type="button"
@@ -2432,6 +2454,8 @@ function ProfileScreen({
   onRevealStyleChange,
   wishlistCount,
   onOpenWishlist,
+  onOpenTrades,
+  trades,
   estimatedCollectionValue,
   isValueLoading,
   achievements = [],
@@ -2468,11 +2492,12 @@ function ProfileScreen({
       <div className="mobile-screen-title profile-title-row">
         <div>
           <span>Profile</span>
-          <h1>{isLoggedIn ? "Account" : "Guest Mode"}</h1>
+          {tradingEnabled && isLoggedIn ? <ProfileName key={user.id} trades={trades}/> :
+            <h1>{isLoggedIn ? "Account" : "Guest Mode"}</h1>}
         </div>
-        <button className="settings-gear-button" type="button" onClick={() => setIsSettingsOpen(true)} aria-label="Open settings">
+        {!localTradeLab && <button className="settings-gear-button" type="button" onClick={() => setIsSettingsOpen(true)} aria-label="Open settings">
           <GearIcon />
-        </button>
+        </button>}
       </div>
 
       {!isLoggedIn && (
@@ -2542,6 +2567,10 @@ function ProfileScreen({
             <span><strong>Wishlist</strong><em>{wishlistCount} card{wishlistCount === 1 ? "" : "s"}</em></span>
             <b aria-hidden="true">›</b>
           </button>
+          {tradingEnabled && <button className="stat-card stat-card-wide wishlist-summary-card" type="button" onClick={onOpenTrades}>
+            <span><strong>Trades</strong><em>{trades.incoming ? trades.incoming + " incoming" : trades.unlocked ? "Trade with friends" : (trades.eligiblePacks || 0) + " / 50 packs"}</em></span>
+            <b aria-hidden="true">›</b>
+          </button>}
         </section>
       )}
 
@@ -2597,7 +2626,7 @@ function ProfileScreen({
         </div>
       )}
 
-      {!isSupabaseConfigured && (
+      {!localTradeLab && !isSupabaseConfigured && (
         <section className="content-section">
           <p className="section-copy">
             Supabase is not configured for this mobile app. Add {missingSupabaseEnv.join(" and ")} to
@@ -2751,7 +2780,7 @@ function MobileApp({
   const onboardingDevSummary = onboardingDevRequestedStep === "summary";
   const onboardingDevScenario = useMemo(() => getOnboardingDevScenario(), []);
   const mobileViewportHeight = useMobileViewportHeight();
-  const suppressBrowserAds = useMemo(() => shouldSuppressBrowserAds(), []);
+  const suppressBrowserAds = useMemo(() => localTradeLab || shouldSuppressBrowserAds(), []);
   const initialOnboardingState = useMemo(() => {
     const saved = readMobileOnboardingState();
     if (!onboardingDevStartStep) return saved;
@@ -2778,6 +2807,8 @@ function MobileApp({
     return cards;
   }, [bootstrapSet]);
   const [activeTab, setActiveTab] = useState(() => bootstrapTab || getInitialMobileTab());
+  const [startOnTrade, setStartOnTrade] = useState(localTradeLab);
+  const [labLabel, setLabLabel] = useState("");
   const [revealStyle, setRevealStyle] = useState(loadRevealStyle);
   const [activeRevealStyle, setActiveRevealStyle] = useState(loadRevealStyle);
   const [wishlistEntries, setWishlistEntries] = useState([]);
@@ -2904,6 +2935,27 @@ function MobileApp({
   const screenContentRef = useRef(null);
   onboardingStepRef.current = onboardingStep;
   currentUserRef.current = user;
+  const trades = useTrades(tradingEnabled ? user?.id : null, async (userId) => {
+    if (localTradeLab) return refreshLab();
+    const [next, entries] = await Promise.all([loadCloudCollection(), loadWishlist(supabase, userId)]);
+    if (currentUserRef.current?.id !== userId) return;
+    setCollection(mergePendingCloudPullsIntoCollection(next, userId));
+    setWishlistEntries(entries);
+  });
+
+  async function refreshLab() {
+    const snapshot = await labRequest("read");
+    setCollection(cloudRowsToCollection(snapshot.collection));
+    setWishlistEntries(snapshot.wishlist.map(row => ({ setId: row.set_id, cardId: row.card_id })));
+    setWishlistStatus("ready");
+    setStats({ packsOpened: snapshot.packs || 0, totalCardsPulled: snapshot.collection.reduce((n, r) => n + r.quantity, 0) });
+    if (!currentUserRef.current) {
+      setBinders(JSON.parse(sessionStorage.getItem("pd-binders-" + snapshot.slot) || "[]"));
+    }
+    setLabLabel(snapshot.label);
+    setUser({ id: snapshot.slot });
+    setAuthValidationState("authenticated");
+  }
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -2983,6 +3035,7 @@ function MobileApp({
     if (isPackOpening && nextTab !== "open") return;
 
     if (nextTab === "collection") {
+      setStartOnTrade(false);
       setSelectedCollectionSetId("");
       setCollectionReturnSource("collection");
     }
@@ -2992,7 +3045,7 @@ function MobileApp({
       window.history.replaceState({}, "", buildExplorePath({ kind: "home" }, window.location.pathname));
       window.dispatchEvent(new PopStateEvent("popstate"));
     } else {
-      window.history.replaceState({}, "", getMobileTabPath(nextTab));
+      window.history.replaceState({}, "", localTradeLab ? "/mobile-app/?tab=" + nextTab : getMobileTabPath(nextTab));
     }
     if (nextTab !== "open") returnToSets();
     scrollScreenToTop();
@@ -3352,7 +3405,7 @@ function MobileApp({
   }
 
   function maybeShowWelcomeDisclaimer() {
-    if (hasSeenDisclaimer()) return;
+    if (localTradeLab || hasSeenDisclaimer()) return;
 
     setIsWelcomeDisclaimerOpen(true);
   }
@@ -3410,7 +3463,7 @@ function MobileApp({
   }
 
   async function toggleWishlistCard(set, card, forceRemove = false) {
-    if (!user?.id || !supabase) {
+    if (!user?.id || (!supabase && !localTradeLab)) {
       setWishlistMessage({ key: getWishlistKey(set?.id, card?.id), text: "Log in to use your wishlist.", isError: true });
       return;
     }
@@ -3429,7 +3482,8 @@ function MobileApp({
       ? current.filter((entry) => getWishlistKey(entry.setId, entry.cardId) !== key)
       : [...current, { setId: set.id, cardId: String(card.id), createdAt: new Date().toISOString() }]);
     try {
-      if (shouldRemove) await removeWishlistCard(supabase, user.id, set.id, card.id);
+      if (localTradeLab) await labRequest("wish", { setId: set.id, cardId: String(card.id), add: !shouldRemove });
+      else if (shouldRemove) await removeWishlistCard(supabase, user.id, set.id, card.id);
       else await addWishlistCard(supabase, user.id, set.id, card.id);
       setWishlistMessage({ key, text: shouldRemove ? "Removed from wishlist." : "Added to wishlist.", isError: false });
     } catch (error) {
@@ -4086,6 +4140,11 @@ function MobileApp({
   useEffect(() => {
     let mounted = true;
 
+    if (localTradeLab) {
+      refreshLab().catch(() => { if (mounted) window.location.replace("/"); })
+        .finally(() => { if (mounted) finishInitialHydration(); });
+      return () => { mounted = false; };
+    }
     refreshAuthSession({ initial: true, showLoading: false })
       .then((currentUser) => mounted && resumePendingMobileOnboarding(currentUser))
       .finally(() => {
@@ -4489,6 +4548,15 @@ function MobileApp({
 
     if (user) {
       const clientEventId = ensurePackOpenClientEventId(cards, set.id);
+      if (localTradeLab) {
+        try {
+          await labRequest("pull", { eventId: clientEventId, setId: set.id,
+            cardIds: cards.filter(card => nextCollection[set.id]?.[card.id]).map(card => String(card.id)) });
+          await refreshLab();
+          if (!trades.unlocked) await trades.refresh();
+        } catch { setPackSaveMessage("Local pack could not be saved. Reload to check your cards."); }
+        return;
+      }
       enqueuePendingCloudPull(cards, set.id, user.id, clientEventId, {
         createdAt: timestamp,
         expectedPacksOpened: nextStats.packsOpened,
@@ -4664,6 +4732,10 @@ function MobileApp({
   }
 
   function persistMobileBinderState(nextBinders, changedBinderId = "") {
+    if (localTradeLab) {
+      sessionStorage.setItem("pd-binders-" + user.id, JSON.stringify(nextBinders));
+      return;
+    }
     persistBindersForUser({
       userId: user?.id,
       binders: nextBinders,
@@ -4702,6 +4774,12 @@ function MobileApp({
   }
 
   async function deleteBinder(binderId) {
+    if (localTradeLab) {
+      const next = binders.filter(binder => binder.id !== binderId);
+      persistMobileBinderState(next);
+      setBinders(next);
+      return next;
+    }
     const refreshedBinders = await deletePersistedBinder({
       userId: user?.id,
       binderId,
@@ -5065,6 +5143,7 @@ function MobileApp({
           {!isOnboardingActive && (
             <>
               <MobileBrandHeader />
+              {localTradeLab && <div className="tr-banner">{labLabel || "Local test"}</div>}
           {activeTab === "open" &&
             (packStage === "sets" ? (
               <OpenSetSelector collection={collection} onOpenPack={openPack} />
@@ -5107,6 +5186,10 @@ function MobileApp({
               collection={collection}
               binders={binders}
               selectedSetId={selectedCollectionSetId}
+              startOnTrade={startOnTrade}
+              tradeProps={{ user, trades, collection, ownedCards, wishlist: wishlistEntries,
+                onOpenPacks: () => switchMobileTab("open"),
+                prices: { ...priceMapsBySet, ...fullSetPriceMapsBySet }, onLogin: () => openAuthProfile("login"), onStep: scrollScreenToTop }}
               collectionEraFilter={collectionEraFilter}
               collectionSetSearch={collectionSetSearch}
               onSelectSet={selectCollectionSet}
@@ -5190,6 +5273,8 @@ function MobileApp({
               onRevealStyleChange={changeRevealStyle}
               wishlistCount={wishlistEntries.length}
               onOpenWishlist={openWishlist}
+              trades={trades}
+              onOpenTrades={() => { switchMobileTab("collection"); setStartOnTrade(true); }}
               estimatedCollectionValue={estimatedCollectionValue}
               isValueLoading={isValueLoading}
               achievements={achievements}
@@ -5334,6 +5419,7 @@ function MobileApp({
               >
                 <TabIcon icon={tab.icon} />
                 {tab.label}
+                {tradingEnabled && tab.id === "collection" && trades.incoming > 0 && <span className="tr-dot">{trades.incoming}</span>}
               </button>
             );
           })}
@@ -5343,6 +5429,7 @@ function MobileApp({
 
         {startupPhase === "complete" && !cardDestinationOverlay && <CardInspectModal
           item={inspectedCard}
+          trades={isPackSavePending ? null : trades}
           collection={collection}
           user={user}
           wishlistKeys={new Set(wishlistEntries.map((entry) => getWishlistKey(entry.setId, entry.cardId)))}

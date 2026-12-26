@@ -1,0 +1,71 @@
+/* Keep the original wordmark above the exchange, including the final fade. */
+.phone-shell:has(> .tr-swap) > .screen-content {
+  overflow:hidden;
+}
+.phone-shell:has(> .tr-swap) .mobile-brand-header {
+  position:relative;
+  z-index:201;
+}
+.tr-swap {
+  position:absolute;
+  z-index:200;
+  inset:0;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 50% 46%,#282052 0,#14112f 46%,#0b0c1f 83%);
+  touch-action:none;
+  pointer-events:auto;
+}
+.tr-flight {
+  position:absolute;
+  top:0;
+  left:0;
+  overflow:hidden;
+  border-radius:5%;
+  box-shadow:0 18px 36px #05051a99,0 0 28px #996aff4d;
+  will-change:transform;
+}
+.tr-flight img {display:block;width:100%;height:100%;object-fit:contain}
+.tr-flight.tr-take {box-shadow:0 18px 38px #05051a99,0 0 28px #6fffd345}
+.tr-glow {
+  position:absolute;
+  width:85%;
+  left:7.5%;
+  aspect-ratio:1;
+  top:46%;
+  background:radial-gradient(closest-side,#d8cbffb0,#8952ff60 42%,transparent);
+  animation:tr-pulse 1.1s ease-out both;
+}
+.tr-flight::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(115deg,transparent 30%,#fffb 47%,#d6fffe77 49%,transparent 62%);
+  transform:translateX(-115%);
+  animation:tr-glint 500ms ease-in-out 350ms both;
+}
+.tr-flight.tr-take::after {animation-delay:970ms}
+@keyframes tr-glint {to{transform:translateX(115%)}}
+@keyframes tr-pulse {
+  0%,100% {transform:translateY(-50%) scale(.45);opacity:0}
+  65% {transform:translateY(-50%) scale(1.25);opacity:.88}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .trade-screen button.tr-confirm {
+    position:relative;
+    overflow:hidden;
+    animation:tr-button-in 320ms ease-out both;
+  }
+  .tr-confirm::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(110deg,transparent 35%,#fff6 50%,transparent 65%);
+    animation:tr-glint 490ms ease-out both;
+    pointer-events:none;
+  }
+  @keyframes tr-button-in {
+    0% {transform:scale(.95)}
+    55% {transform:scale(1.018)}
+    100% {transform:scale(1)}
+  }
+}

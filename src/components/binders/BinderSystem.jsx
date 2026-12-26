@@ -72,7 +72,7 @@ export function BinderThemeSelector({ value, onChange }) {
   );
 }
 
-export function getBinderSlots(binder) {
+export function getBinderSlots(binder, collection) {
   const set = binder?.setId ? sets.find((candidate) => candidate.id === binder.setId) : null;
   const masterCards = set ? getPullableCollectionCards(set).map((card) => ({ set, card })) : [];
   const customCards = !set
@@ -83,7 +83,10 @@ export function getBinderSlots(binder) {
           const card = getSetCardById(itemSet, item.cardId, { includeLegacy: true }) ||
             itemSet?.cards?.find((candidate) => String(candidate.number) === String(item.cardNumber));
 
-          return { set: itemSet, card, binderCard: item };
+          // Keep ownership out of the saved slot. Trading or reacquiring a copy
+          // only changes the collection, including while this binder is edited.
+          const collected = Boolean(card && getCardCount(collection, card, item.setId) > 0);
+          return { set: itemSet, card, binderCard: item, collected };
         })
         .filter((item) => item.set && item.card)
     : [];
@@ -91,11 +94,17 @@ export function getBinderSlots(binder) {
   return set ? masterCards : customCards;
 }
 
+function customBinderSummary(slots) {
+  const owned = slots.filter((slot) => slot.collected).length;
+  const total = `${slots.length} ${slots.length === 1 ? "card" : "cards"}`;
+  return owned === slots.length ? total : `${owned} of ${total} owned`;
+}
+
 export function CustomBinderView({ binder, collection, onBack, onInspectCard, onAddCards, onReplaceCards }) {
   const [editing, setEditing] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [draftCards, setDraftCards] = useState(() => binder.cards || []);
-  const slots = getBinderSlots(editing ? { ...binder, cards: draftCards } : binder);
+  const slots = getBinderSlots(editing ? { ...binder, cards: draftCards } : binder, collection);
 
   useEffect(() => {
     if (!editing) setDraftCards(binder.cards || []);
@@ -144,7 +153,7 @@ export function CustomBinderView({ binder, collection, onBack, onInspectCard, on
         <div>
           <span className="eyebrow">Binder</span>
           <h2>{binder.name}</h2>
-          <p>{slots.length} cards</p>
+          <p>{customBinderSummary(slots)}</p>
         </div>
       </header>
       <div className="binder-compact-actions">
@@ -171,8 +180,20 @@ export function CustomBinderView({ binder, collection, onBack, onInspectCard, on
         <div className="custom-binder-grid" aria-label={`${binder.name} cards`}>
           {slots.map((item, index) => (
             <article className="custom-binder-card" key={item.binderCard.key}>
-              <button type="button" className="custom-binder-card-image" onClick={() => onInspectCard?.(item.card, item.set)}>
+              <button
+                type="button"
+                className={`custom-binder-card-image ${item.collected ? "is-owned" : "is-missing"}`}
+                onClick={() => onInspectCard?.(item.card, item.set)}
+                aria-label={`${getDisplayCardName(item.card, item.set)}, card ${item.card.number}, ${item.collected ? "owned" : "missing from collection"}`}
+              >
                 <BinderCardImage card={item.card} set={item.set} />
+                {!item.collected && (
+                  <span className="master-missing-card-copy">
+                    <strong>#{item.card.number}</strong>
+                    <b>{getDisplayCardName(item.card, item.set)}</b>
+                    <small>Missing</small>
+                  </span>
+                )}
               </button>
               {editing && (
                 <div className="custom-binder-edit-controls">
@@ -487,7 +508,7 @@ export default function BinderSystem({
                   )}
                   <strong>{binder.name}</strong>
                   <em>{binder.tag}</em>
-                  <small>{set ? `${progress.collected}/${progress.total} cards` : `${binder.cards?.length || 0} cards`}</small>
+                  <small>{set ? `${progress.collected}/${progress.total} cards` : customBinderSummary(getBinderSlots(binder, collection))}</small>
                   <div className="binder-card-actions">
                     <button className="secondary-action" type="button" onClick={() => setOpenBinderId(binder.id)}>
                       Open Binder

@@ -55,7 +55,7 @@ function loadHeavyApp() {
 }
 
 function scheduleServiceWorkerRegistration() {
-  if (isNativePlatform || serviceWorkerScheduled) return;
+  if (import.meta.env.MODE === "trade-lab" || isNativePlatform || serviceWorkerScheduled) return;
   serviceWorkerScheduled = true;
   const run = () => import("../../src/lib/clientUpdate.js")
     .then(({ registerPackDexServiceWorker }) => registerPackDexServiceWorker())

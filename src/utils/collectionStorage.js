@@ -108,7 +108,8 @@ export function getSetCollectionProgress(collection, set) {
   const cards = getPullableCollectionCards(set);
   const collected = cards.filter((card) => isCardCollected(collection, card, set.id)).length;
   const total = cards.length;
-  const percent = total > 0 ? Math.round((collected / total) * 100) : 0;
+  // A missing final card in a large set must never round back to complete.
+  const percent = total === 0 ? 0 : collected === total ? 100 : Math.min(99, Math.round((collected / total) * 100));
 
   return {
     collected,

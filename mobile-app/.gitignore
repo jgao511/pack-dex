@@ -3,3 +3,6 @@
 .env.*.local
 dist/
 node_modules/
+
+/trade-local/www/
+/trade-local/public-config.json

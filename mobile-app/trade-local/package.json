@@ -1,0 +1,1 @@
+{"name":"packdex-trading-local","private":true,"type":"module","scripts":{"start":"node server.mjs","test":"node --test *.test.mjs"},"dependencies":{"@electric-sql/pglite":"0.3.15"}}

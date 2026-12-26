@@ -3062,31 +3062,35 @@ body.scanner-camera-active,
 
 .mobile-icon-pack i {
   position: absolute;
-  width: 13px;
+  width: 12px;
   height: 17px;
   border: 2px solid currentColor;
-  border-radius: 4px;
+  border-radius: 3px;
   background: color-mix(in srgb, currentColor 8%, transparent);
 }
 
-.mobile-icon-pack i:nth-child(1) {
-  left: 1px;
+.mobile-icon-pack i:nth-child(odd) {
   top: 2px;
-  transform: rotate(-12deg);
+  width: 10px;
+  height: 16px;
   opacity: 0.72;
+  /* Keep the tilted cards' inner edges clear of the center card. */
+  clip-path: polygon(0 0, 70% 0, 30% 100%, 0 100%);
+}
+
+.mobile-icon-pack i:nth-child(1) {
+  left: 0;
+  transform: rotate(-14deg);
 }
 
 .mobile-icon-pack i:nth-child(2) {
   left: 6px;
   top: 0;
-  z-index: 2;
 }
 
 .mobile-icon-pack i:nth-child(3) {
-  right: 1px;
-  top: 2px;
-  transform: rotate(12deg);
-  opacity: 0.72;
+  right: 0;
+  transform: scaleX(-1) rotate(-14deg);
 }
 
 .mobile-icon-chart {
