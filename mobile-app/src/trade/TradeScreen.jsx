@@ -25,6 +25,7 @@ function TradeArt({ item }) {
 }
 
 export default function TradeScreen({ trades: t, user, collection, ownedCards, wishlist, prices, onLogin, onOpenPacks, onView, onStep }) {
+  const [safety, setSafety] = useState(null);
   const [step, setStep] = useState("home");
   const [code, setCode] = useState("");
   const [friend, setFriend] = useState(null);
@@ -85,6 +86,21 @@ export default function TradeScreen({ trades: t, user, collection, ownedCards, w
     return <div className="tr-pair" ref={pairNode}>{card(resolve(x), "You give", pending ? -1 : 0, editable ? "review" : "")}
       <span aria-hidden="true">⇄</span>{card(resolve(y), "You get", pending ? 1 : 0, editable ? "review" : "")}</div>;
   }
+  function safetyLink(code, name) {
+    if (t.blocked?.includes(code)) return action("Manage blocked collectors", () => go("blocked"), "tr-back");
+    return action("Report or block", () => {
+      setSafety({code, name, from:step});
+      go("safety");
+    }, "tr-back");
+  }
+  async function protect(kind, block = false) {
+    const result = await t.perform(kind, {code:safety.code, displayName:safety.name, block});
+    if (!result) return;
+    setFriend(null);
+    setSafety(null);
+    go("home", kind === "block" ? "Collector blocked." :
+      block ? "Name reported for review. Collector blocked." : "Name reported for review.");
+  }
   function choices() {
     const picking = step === "pick";
     const items = picking ? friendCards : isMine ? available :
@@ -93,6 +109,7 @@ export default function TradeScreen({ trades: t, user, collection, ownedCards, w
       {back(isMine ? returnTo : picking ? "home" : "pick")}
       <h2>{isMine ? "My trade cards" : picking ? "Choose a card" : "Choose your offer"}</h2>
       {picking && <p><bdi>{friend.displayName || "Collector"}</bdi> · {prettyCode(friend.code)}</p>}
+      {picking && safetyLink(friend.code, friend.displayName)}
       {step === "give" && <p>For {title(resolve(get))} · #{resolve(get).card.number}</p>}
       <TradePicker key={step} mode={step} items={items} count={count} listed={listed} wanted={wanted} renderCard={card}/>
       {step === "give" && action("My trade cards", () => { setReturnTo("give"); go("mine"); }, "secondary-action")}
@@ -151,6 +168,7 @@ export default function TradeScreen({ trades: t, user, collection, ownedCards, w
         {action("Keep offer", () => setConfirm(false))}
         {action("Yes, cancel offer", () => decide("cancel"), "secondary-action tr-cancel")}
       </> : action("Cancel offer", () => setConfirm(true), "secondary-action"))}
+      {!confirm && !justSent && safetyLink(offer.partner, offer.partnerName)}
       {offer.status === "accepted" && resolve(offer.get) && action("View in collection", () => onView(resolve(offer.get)))}
     </>;
   }
@@ -163,6 +181,24 @@ export default function TradeScreen({ trades: t, user, collection, ownedCards, w
       <progress max="50" value={t.eligiblePacks} aria-label="Packs opened"/>
       {action("Open packs", onOpenPacks)}
     </div>;
+    if (step === "blocked") return <>{back("home")}<h2>Blocked collectors</h2>
+      {!t.blocked?.length && <p>No blocked collectors.</p>}
+      {t.blocked?.map(id => <div className="tr-panel" key={id}>
+        <strong>{prettyCode(id)}</strong>
+        {action("Unblock", async () => {
+          if (await t.perform("unblock", {code:id})) go("home", "Collector unblocked.");
+        }, "secondary-action")}
+      </div>)}</>;
+    if (step === "safety" && safety) return <>{back(safety.from)}
+      <h2><bdi>{safety.name || "Collector"}</bdi></h2><p>{prettyCode(safety.code)}</p>
+      {safety.name && <>
+        <p>Only report offensive display names. PackDex reviews reports manually.</p>
+        {action("Report name", () => protect("report"), "secondary-action")}
+      </>}
+      <p>Don’t want offers? Block this collector to close pending offers and prevent new trades. You can unblock later.</p>
+      {safety.name && action("Report name and block", () => protect("report", true), "secondary-action")}
+      {action("Block collector", () => protect("block"), "secondary-action")}
+    </>;
     if (["pick","give","mine"].includes(step)) return choices();
     if (["sent","inbox","history"].includes(step)) return inbox();
     if (step === "detail" || step === "sent-success") return detail();
@@ -205,6 +241,7 @@ export default function TradeScreen({ trades: t, user, collection, ownedCards, w
           <Icon name={key}/><span>{label}</span>
           {n > 0 && <em className={key === "inbox" ? "tr-active" : ""}>{n} {key === "mine" ? "listed" : "pending"}</em>}<b>›</b>
         </button>)}</div>
+      {!!t.blocked?.length && action("Blocked collectors", () => go("blocked"), "tr-back")}
     </>;
   }
   return <section className={step === "home" ? "trade-screen" : "trade-screen tr-nested"} aria-label="Trade with friends"

@@ -30,6 +30,7 @@ export const LEGAL_DOCUMENTS = {
         paragraphs: [
           "Using PackDex can generate records about simulated packs, virtual cards added to a collection, binder organization, wishlist activity, achievement progress, aggregate statistics, preferences, public pull shares, and security or abuse-prevention events.",
           "PackDex assigns a Trade ID to permanent accounts and stores your chosen display name, trade listings, offers and trade history. Collectors who enter your Trade ID can see your display name and listed cards. Trading partners can also see your Trade ID, offer details and status. Choose a name that keeps your personal information private. We automatically check names for potentially offensive content, impersonation and contact details.",
+          "When you block a collector, we store the account pair to stop trades. When you report an offensive display name, we store the name, both account identifiers, the report time and review status for manual moderation. Reports are private. We may restrict trading for abusive behavior or misuse of reporting. Deleting either account removes the associated blocks and reports.",
           "Deleting your account removes your trading profile, listings and associated offers, including those offers in the other collector’s history. Completed exchanges are not reversed.",
           "Simulated cards, pulls, achievements, statistics, and collection records are virtual records only. They do not represent a purchase or ownership of physical cards.",
         ],
