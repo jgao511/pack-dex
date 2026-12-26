@@ -21,6 +21,13 @@ test("normal pack reveal has no screen-wide skip affordance or skip transition",
   assert.doesNotMatch(source, /screen-content[^>]*onClick=\{handlePackScreenClick\}/);
 });
 
+test("Tap reserves the instruction space and enables cards only when the images are ready", async () => {
+  const [source, css] = await Promise.all([readFile(appUrl, "utf8"), readFile(cssUrl, "utf8")]);
+  assert.match(source, /isTapReveal && \(\s*<p className="reveal-helper-copy tap-reveal-instruction" aria-hidden=\{!packImagesReady \|\| revealedCardIndexes.size > 0\}/);
+  assert.match(css, /\.tap-reveal-instruction\[aria-hidden="true"\]\s*\{\s*visibility: hidden/);
+  assert.match(source, /disabled=\{[^}]*isTapReveal \? !packImagesReady \|\| isVisible \|\| revealAnimationRunning/);
+});
+
 test("automatic reveal ignores card input and completes only from its scheduled timer", async () => {
   const source = await readFile(appUrl, "utf8");
   const automaticEffect = source.slice(

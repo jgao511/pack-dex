@@ -1518,8 +1518,8 @@ function PackScreen({
         <SetLogo set={selectedSet} className="pack-logo pack-logo-compact" />
       )}
 
-      {isTapReveal && packImagesReady && (
-        <p className="reveal-helper-copy tap-reveal-instruction" aria-hidden={revealedCardIndexes.size > 0}>
+      {isTapReveal && (
+        <p className="reveal-helper-copy tap-reveal-instruction" aria-hidden={!packImagesReady || revealedCardIndexes.size > 0}>
           Tap each card to reveal
         </p>
       )}
@@ -1568,7 +1568,7 @@ function PackScreen({
                   "--reveal-delay": `${getMobileRevealDelay(index, pack.length)}ms`,
                 }}
                 aria-label={!isVisible && isTapReveal ? `Reveal card ${index + 1} of ${pack.length}` : undefined}
-                disabled={tutorialMode ? !isVisible : (isTapReveal ? isVisible || revealAnimationRunning : isRevealing || !isVisible)}
+                disabled={tutorialMode ? !isVisible : (isTapReveal ? !packImagesReady || isVisible || revealAnimationRunning : isRevealing || !isVisible)}
                 onClick={(event) => {
                   event.stopPropagation();
 
