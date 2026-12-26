@@ -92,6 +92,10 @@ import GoldenReveal, { GOLDEN_DURATION_MS } from "./components/GoldenReveal.jsx"
 import SwipeRareReveal from "./components/SwipeRareReveal.jsx";
 import { buildRevealPlan, isFullGodPack } from "./lib/revealEffects.js";
 import GodPackWave from "./components/GodPackWave.jsx";
+import {
+  isPackSoundEnabled, setPackSoundEnabled, preloadPackSound,
+  unlockPackSound, playPackSound, stopPackSound,
+} from "./lib/packSound.js";
 import SwipeRevealSurface from "../../src/components/reveal/SwipeRevealSurface.jsx";
 import { getInspectionGlowStrength } from "../../src/utils/inspectionGlow.js";
 import { addWishlistCard, getWishlistKey, loadWishlist, removeWishlistCard, resolveCatalogWishlistItem } from "./lib/wishlist.js";
@@ -1379,6 +1383,7 @@ function PackScreen({
   const stageRef = useRef(null);
   useEffect(() => {
     if (stage !== "ready" || !selectedSet || !pack?.length) return undefined;
+    preloadPackSound();
     const frame = window.requestAnimationFrame(() => {
       const openButton = document.querySelector(".pack-stage .primary-action");
       if (!openButton || openButton.disabled) return;
@@ -2411,6 +2416,26 @@ function WishlistScreen({ entries, status, error, pendingKeys, onRetry, onBack, 
   );
 }
 
+function PackSoundToggle() {
+  const [enabled, setEnabled] = useState(isPackSoundEnabled);
+  return (
+    <button
+      type="button"
+      className="settings-toggle"
+      role="switch"
+      aria-checked={enabled}
+      onClick={() => {
+        const next = setPackSoundEnabled(!enabled);
+        setEnabled(next);
+        if (next) unlockPackSound();
+      }}
+    >
+      <strong>Sound effects</strong>
+      <i aria-hidden="true" className={enabled ? "is-on" : ""} />
+    </button>
+  );
+}
+
 function SettingsModal({
   isOpen,
   user,
@@ -2451,6 +2476,7 @@ function SettingsModal({
           <span className="eyebrow">Pack Opening</span>
           <strong className="settings-field-label">Reveal Style</strong>
           <RevealStyleOptions value={revealStyle} onChange={onRevealStyleChange} />
+          {!__PACKDEX_NATIVE_BUILD__ && <PackSoundToggle />}
         </section>
 
         <section className="settings-section settings-contact-section">
@@ -3149,6 +3175,7 @@ function MobileApp({
   }
 
   function clearTutorialPackState() {
+    stopPackSound();
     packImagePreloadIdRef.current += 1;
     clearRevealTimers();
     finishActiveRevealCycle();
@@ -3831,6 +3858,7 @@ function MobileApp({
   }
 
   useEffect(() => () => {
+    stopPackSound();
     clearRevealTimers();
     finishActiveRevealCycle();
   }, []);
@@ -4425,6 +4453,7 @@ function MobileApp({
         scheduleRevealTimer(cycle, () => advance(index + 1), afterSpotlight ? 180 : gap);
       };
       if (!startSpotlight(cycle, index, revealPlan[index], () => resume(true))) {
+        playPackSound("flip", { gain: .54 });
         resume(false);
       }
     }
@@ -4441,6 +4470,7 @@ function MobileApp({
     if (!source || !source.querySelector(".reveal-card-face img")?.naturalWidth) return false;
 
     const speed = effect === "quick" ? 1.55 : 1;
+    playPackSound("tap", { rate: speed, gain: .95 });
     revealAnimationLockRef.current = true;
     setRevealAnimationRunning(true);
     const finish = () => {
@@ -4547,6 +4577,9 @@ function MobileApp({
     finishActiveRevealCycle();
     resetRevealInteractionState();
     const normalizedStyle = normalizeRevealStyle(style);
+    stopPackSound();
+    unlockPackSound();
+    playPackSound("foil", { gain: normalizedStyle === "swipe" ? .46 : .72 });
     setActiveRevealStyle(normalizedStyle);
     revealCycleCounterRef.current += 1;
     const cycle = {
@@ -4588,6 +4621,7 @@ function MobileApp({
     const inputClaim = claimTapRevealInput(lastTapRevealTimestampRef.current, inputTimestamp);
     if (!inputClaim.accepted) return false;
     lastTapRevealTimestampRef.current = inputClaim.timestamp;
+    unlockPackSound();
 
     const result = markCardRevealed(index, pack.length);
     if (!result.changed) return false;
@@ -4603,6 +4637,7 @@ function MobileApp({
     if (startSpotlight(cycle, index, effect, () => {
       if (result.isComplete) scheduleRevealTimer(cycle, complete, SUMMARY_AFTER_LAST_CARD_MS);
     })) return true;
+    playPackSound("flip", { gain: .64 });
     if (!result.isComplete) return true;
 
     revealAnimationLockRef.current = true;
@@ -4611,6 +4646,18 @@ function MobileApp({
     finishInteractiveCardAnimation(cycle, complete, animationDuration + SUMMARY_AFTER_LAST_CARD_MS);
     return true;
   }
+
+  // The next card can be seen under a drag. Only a completed dismissal
+  // advances this index, so cancelled drags never start a cue.
+  useEffect(() => {
+    if (activeRevealStyle !== "swipe" || onboardingStep === "pack" ||
+        packStage !== "revealing" || !packImagesReady || !pack.length) return;
+    const cycle = revealCycleRef.current;
+    if (cycle?.phase !== "revealing" || cycle.soundedSlot === swipeDismissedCount) return;
+    cycle.soundedSlot = swipeDismissedCount;
+    if (revealPlan[swipeDismissedCount] !== "normal") playPackSound("swipe");
+    else if (swipeDismissedCount > 0) playPackSound("flip", { gain: .64 });
+  }, [packStage, activeRevealStyle, onboardingStep, packImagesReady, pack, swipeDismissedCount, revealPlan]);
 
   function dismissSwipeCard(index) {
     const cycle = revealCycleRef.current;
@@ -4821,6 +4868,7 @@ function MobileApp({
   }
 
   function returnToSets() {
+    stopPackSound();
     packImagePreloadIdRef.current += 1;
     setPackImagesReady(false);
     setPackStage("sets");
@@ -4975,6 +5023,7 @@ function MobileApp({
 
   async function handleClaimWelcomeReward(choice) {
     if (!user?.id || !choice?.set || isClaimingWelcomeReward) return;
+    unlockPackSound();
 
     const current = accountGuard(user.id);
     setIsClaimingWelcomeReward(true);

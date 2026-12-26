@@ -4,6 +4,7 @@ import { getCardImageUrl } from "../../../src/utils/assetUrls.js";
 import { getCardCount } from "../../../src/utils/collectionStorage.js";
 import { formatUsd, getCardDisplayPrice } from "../../../src/lib/cardPrices.js";
 import { resolveCatalogWishlistItem } from "../lib/wishlist.js";
+import { playPackSound as playTradeSound, preloadTradeSound, unlockTradeSound } from "../lib/packSound.js";
 import { localTradeLab, prettyCode, tradeKey, pastedTradeId } from "./useTrades.js";
 import { Icon, TradeIdentity, FinalAction } from "./TradeControls.jsx";
 import TradePicker, { title, refFor } from "./TradePicker.jsx";
@@ -47,6 +48,9 @@ export default function TradeScreen({ trades: t, user, collection, ownedCards, w
   const offer = t.offers.find(o => o.id === offerId);
   const isMine = step === "mine";
   useEffect(() => {
+    if (t.unlocked) preloadTradeSound();
+  }, [t.unlocked]);
+  useEffect(() => {
     if (t.error) onStep();
   }, [t.error]);
   function go(next, message = "") {
@@ -72,8 +76,8 @@ export default function TradeScreen({ trades: t, user, collection, ownedCards, w
       {delta ? <b className={amount === 1 && delta < 0 ? "tr-count tr-last" : "tr-count"}>Owned {amount} → {Math.max(0, amount + delta)}</b> :
         <small className={wanted(item) ? "tr-heart" : ""}>{wanted(item) ? "♥ On Wishlist" : amount ? "Owned ×" + amount : "Missing"}</small>}
       {mode === "mine" && action(listed(item) ? "Remove" : "Mark for trade", () => t.toggle(ref), listed(item) ? "secondary-action" : "primary-action")}
-      {mode === "pick" && action("Request", () => { setGet(ref); go("give"); })}
-      {mode === "give" && action("Offer", () => { setGive(ref); go("review"); })}
+      {mode === "pick" && action("Request", () => { playTradeSound("select"); setGet(ref); go("give"); })}
+      {mode === "give" && action("Offer", () => { playTradeSound("select"); setGive(ref); go("review"); })}
       {mode === "review" && action("Change", () => go(delta > 0 ? "pick" : "give"), "secondary-action")}
     </article>;
   }
@@ -113,7 +117,7 @@ export default function TradeScreen({ trades: t, user, collection, ownedCards, w
     const motion = kind === "accept" ? captureTradeCards(pairNode.current) : null;
     const result = await t.perform(kind, { id: offerId, confirmLast });
     if (!result) return;
-    if (kind === "accept") { setReceipt(offer.get); setExchange(motion); go("success"); }
+    if (kind === "accept") { playTradeSound("swap"); setReceipt(offer.get); setExchange(motion); go("success"); }
     else go("history", kind === "cancel" ? "Offer canceled." : "Offer declined.");
   }
   function finalize(ref, label, onConfirm) {
@@ -138,7 +142,7 @@ export default function TradeScreen({ trades: t, user, collection, ownedCards, w
       {pending && incoming && (confirm ? <>
         {finalize(offer.give, "Tap again to confirm", confirmed => decide("accept", confirmed))}
         {action("Go back", () => setConfirm(false), "secondary-action")}</> : <>
-        {action("Accept trade", () => { setConfirm(true); onStep(); }, "primary-action", !resolve(offer.give) || !resolve(offer.get))}
+        {action("Accept trade", () => { playTradeSound("select"); setConfirm(true); onStep(); }, "primary-action", !resolve(offer.give) || !resolve(offer.get))}
         {action("Decline", () => decide("decline"), "secondary-action")}</>)}
       {justSent ? <>
         {pending && <div className="tr-sent" role="status"><Icon name="check"/>Offer sent</div>}
@@ -173,7 +177,7 @@ export default function TradeScreen({ trades: t, user, collection, ownedCards, w
       {pair(give, get, true)}
       {finalize(give, "Send offer", async confirmLast => {
         const result = await t.perform("send", { code: friend.code, give, get, confirmLast });
-        if (result) { setReturnTo("sent"); setOfferId(result.id); go("sent-success"); }
+        if (result) { playTradeSound("sent"); setReturnTo("sent"); setOfferId(result.id); go("sent-success"); }
       })}</>;
     const other = t.code === "A1A1A1A1" ? "B2B2-B2B2" : "A1A1-A1A1";
     return <>
@@ -203,7 +207,8 @@ export default function TradeScreen({ trades: t, user, collection, ownedCards, w
         </button>)}</div>
     </>;
   }
-  return <section className={step === "home" ? "trade-screen" : "trade-screen tr-nested"} aria-label="Trade with friends">
+  return <section className={step === "home" ? "trade-screen" : "trade-screen tr-nested"} aria-label="Trade with friends"
+    onClickCapture={t.unlocked ? unlockTradeSound : undefined}>
     {(notice || t.error) && <div role="status" className={t.error ? "tr-error" : "tr-note"}>{t.error || notice}</div>}
     {content()}
   </section>;

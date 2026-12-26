@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient.js";
+import { playPackSound as playTradeSound, unlockTradeNotifications } from "../lib/packSound.js";
 
 export const localTradeLab = import.meta.env.MODE === "trade-lab";
 // Web only. A production rebuild with VITE_PACKDEX_TRADING=0 hides trading
@@ -113,6 +114,31 @@ export function useTrades(userId, refreshCollection) {
     }
   }
   const home = snapshot && snapshot.userId === userId ? snapshot.home : empty;
+  const unlocked = home.eligiblePacks >= 50;
+  const previousIncoming = useRef(null);
+  useEffect(() => {
+    if (!unlocked) return;
+    function reset() { previousIncoming.current = null; }
+    // Only eligible users need the small notification sound outside Trade.
+    window.addEventListener("click", unlockTradeNotifications, { capture: true, once: true });
+    document.addEventListener("visibilitychange", reset);
+    return () => {
+      reset();
+      window.removeEventListener("click", unlockTradeNotifications, true);
+      document.removeEventListener("visibilitychange", reset);
+    };
+  }, [userId, unlocked]);
+
+  useEffect(() => {
+    if (!unlocked || document.hidden) return;
+    // Establish a silent baseline on login and resume. Compare IDs, not
+    // counts, so polling the same offers never replays a notification.
+    const ids = home.offers.filter(o => o.direction === "incoming" && o.status === "pending").map(o => o.id);
+    const previous = previousIncoming.current;
+    previousIncoming.current = new Set(ids);
+    if (previous && ids.some(id => !previous.has(id))) playTradeSound("incoming");
+  }, [home, unlocked]);
+
   const listings = new Set(home.listings.map(tradeKey));
   function toggle(ref) {
     const key = tradeKey(ref);
@@ -122,7 +148,7 @@ export function useTrades(userId, refreshCollection) {
         (affected === 1 ? " pending offer." : " pending offers."))) return;
     return perform("unlist", ref);
   }
-  return { ...home, unlocked: home.eligiblePacks >= 50, busy, error, perform,
+  return { ...home, unlocked, busy, error, perform,
     refresh: () => refresh().catch(() => setError("Unable to refresh trades.")), clear: () => setError(""),
     incoming: home.offers.filter(o => o.status === "pending" && o.direction === "incoming").length,
     listed: ref => listings.has(tradeKey(ref)),

@@ -9,7 +9,7 @@ import { extname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createTradeLab } from "./db.mjs";
 
-const types = {".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css",".png":"image/png",".webp":"image/webp",".svg":"image/svg+xml",".json":"application/json",".webmanifest":"application/manifest+json"};
+const types = {".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css",".png":"image/png",".webp":"image/webp",".svg":"image/svg+xml",".json":"application/json",".webmanifest":"application/manifest+json",".mp3":"audio/mpeg"};
 const secret = () => randomBytes(32).toString("hex");
 const slots = ["A","B"];
 const base = import.meta.dirname;

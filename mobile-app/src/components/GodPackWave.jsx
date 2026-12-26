@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { getCardImageUrl } from "../../../src/utils/assetUrls.js";
+import { playPackSound } from "../lib/packSound.js";
 import "./GodPackWave.css";
 
 const MOTION_MS = 2320;
@@ -132,6 +133,7 @@ export default function GodPackWave({ stage, grid, pack, set, onComplete }) {
       observer.observe(root);
       if (original) original.style.visibility = "hidden";
       root.style.visibility = "";
+      playPackSound("finale", { delay: .32 });
     }).catch(() => {
       if (!cancelled) onComplete();
     });

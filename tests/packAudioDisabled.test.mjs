@@ -1,91 +1,178 @@
 import assert from "node:assert/strict";
-import { access, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const mobileAppUrl = new URL("../mobile-app/src/App.jsx", import.meta.url);
-const mobileSoundsUrl = new URL("../mobile-app/src/utils/mobileSounds.js", import.meta.url);
-const desktopRevealUrl = new URL("../src/components/CardReveal.jsx", import.meta.url);
-const desktopSoundsUrl = new URL("../src/utils/sounds.js", import.meta.url);
-const foilUrl = new URL("../src/utils/foil.js", import.meta.url);
+const read = path => readFile(new URL(path, import.meta.url), "utf8");
+let moduleId = 0;
+const freshSound = () => import(`../mobile-app/src/lib/packSound.js?test=${++moduleId}`);
 
-const PACK_AUDIO_IDENTIFIERS = [
-  "playPackOpenSound",
-  "playDealSound",
-  "playFlipSound",
-  "playFinalRevealSound",
-  "playHitRevealSound",
-  "playHitSound",
-  "playCardRevealSound",
-  "getPackRevealSoundCue",
-  "getHitSoundType",
-  "consumeRevealSoundEvent",
-  "registerAcceptedRevealAudio",
-  "__PACKDEX_AUDIO_EVENTS__",
-  "AudioContext",
-  "webkitAudioContext",
-  "big-hit.mp3",
-  "hit.mp3",
-];
-
-function functionSource(source, name, nextName) {
-  const start = source.indexOf(`function ${name}`);
-  assert.notEqual(start, -1, `missing ${name}`);
-  const end = nextName ? source.indexOf(`function ${nextName}`, start + 1) : source.length;
-  return source.slice(start, end === -1 ? source.length : end);
+// Stub the browser boundary so the real sound module runs with a controllable
+// clock, fetch, storage, and audio graph, including calls made before decode.
+async function browser(t) {
+  const starts = [], requests = [], contexts = [], storage = new Map();
+  const win = new EventTarget();
+  const doc = new EventTarget();
+  doc.hidden = false;
+  win.localStorage = { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) };
+  win.AudioContext = class {
+    currentTime = 5;
+    state = "suspended";
+    constructor() { contexts.push(this); }
+    async resume() { this.state = "running"; }
+    async decodeAudioData(name) { return { name, duration: 2.57 }; }
+    createBufferSource() {
+      return {
+        playbackRate: {},
+        connect(level) { this.level = level; },
+        start(...args) { this.args = args; starts.push(this); },
+        stop() { this.stopped = true; },
+        disconnect() { this.disconnected = true; },
+      };
+    }
+    createGain() {
+      const envelope = [];
+      return {
+        gain: {
+          envelope,
+          setValueAtTime: (...args) => envelope.push(args),
+          linearRampToValueAtTime: (...args) => envelope.push(args),
+        },
+        connect() {},
+        disconnect() { this.disconnected = true; },
+      };
+    }
+  };
+  const fetch = async url => {
+    const file = new URL(url);
+    requests.push(file.pathname.split("/").at(-1));
+    return { ok: true, arrayBuffer: () => file.pathname.split("/").at(-1) };
+  };
+  for (const [key, value] of Object.entries({ window: win, document: doc, fetch })) {
+    const before = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { value, writable: true, configurable: true });
+    t.after(() => before ? Object.defineProperty(globalThis, key, before) : delete globalThis[key]);
+  }
+  const clock = t.mock.method(performance, "now", () => 0);
+  return { win, doc, clock, requests, contexts, starts, sound: await freshSound() };
 }
 
-test("normal, onboarding, God Pack, and welcome-reward flows schedule no pack audio or haptics", async () => {
-  const source = await readFile(mobileAppUrl, "utf8");
-  const flows = [
-    functionSource(source, "startTutorialPack", "chooseOnboardingPokemon"),
-    functionSource(source, "startReveal", "beginReveal"),
-    functionSource(source, "openAnotherPack", "inspectCard"),
-    functionSource(source, "handleClaimWelcomeReward", "handleAuthSubmit"),
-  ];
-
-  for (const flow of flows) {
-    for (const identifier of PACK_AUDIO_IDENTIFIERS) {
-      assert.equal(flow.includes(identifier), false, `${identifier} must not appear in a pack flow`);
-    }
-  }
-  assert.doesNotMatch(source, /function runCardRevealHaptic/);
-  assert.doesNotMatch(source, /mobileHaptics|triggerRevealHaptic|hapticKeys/);
-  assert.doesNotMatch(source, /function runCardRevealEffects/);
-  assert.doesNotMatch(source, /function playTrackedRevealSound/);
+test("warming up downloads the same four local files once, without playback or creating a context", async t => {
+  const { sound, requests, contexts, starts } = await browser(t);
+  assert.equal(sound.isPackSoundEnabled(), true);
+  sound.preloadPackSound();
+  await sound.playPackSound("tap");
+  assert.equal(contexts.length, 0);
+  assert.equal(starts.length, 0);
+  sound.unlockPackSound();
+  assert.equal(contexts[0].state, "running");
+  await sound.playPackSound("flip", { gain: 0.45, rate: 1.2, delay: 0.25 });
+  sound.unlockPackSound();
+  for (const name of ["foil", "tap", "swipe"]) await sound.playPackSound(name);
+  assert.deepEqual(requests.sort(), ["pack-flip.mp3", "pack-foil.mp3", "pack-swipe.mp3", "pack-tap.mp3"]);
+  assert.deepEqual(starts.map(node => node.buffer.name), ["pack-flip.mp3", "pack-foil.mp3", "pack-tap.mp3", "pack-swipe.mp3"]);
+  assert.equal(contexts.length, 1);
+  assert.equal(starts[0].args[0], 5.25);
+  assert.equal(starts[0].level.gain.value, 0.45);
+  assert.equal(starts[0].playbackRate.value, 1.2);
+  starts[0].onended();
+  sound.stopPackSound();
+  assert.equal(starts[0].stopped, undefined);
+  assert.ok(starts.slice(1).every(n => n.stopped));
+  assert.ok(starts.every(n => n.disconnected && n.level.disconnected));
 });
 
-test("summary, card details, and thirty seconds of reveal timers have zero audio callbacks", async () => {
-  const [mobileSource, desktopSource] = await Promise.all([
-    readFile(mobileAppUrl, "utf8"),
-    readFile(desktopRevealUrl, "utf8"),
-  ]);
-  const combined = `${mobileSource}\n${desktopSource}`;
-
-  for (const identifier of PACK_AUDIO_IDENTIFIERS) {
-    assert.equal(combined.includes(identifier), false, `${identifier} must be absent from reveal surfaces`);
-  }
-
-  const scheduledAudioCalls = [];
-  const fakeTimers = [];
-  const schedule = (callback, delay) => fakeTimers.push({ callback, delay });
-  // Pack reveal surfaces no longer register audio callbacks at any delay.
-  assert.equal(scheduledAudioCalls.length, 0);
-  fakeTimers.filter(({ delay }) => delay <= 30_000).forEach(({ callback }) => callback());
-  assert.equal(scheduledAudioCalls.length, 0);
-  assert.equal(typeof schedule, "function");
+test("the full-pack finale uses one short, softly faded section of the existing shimmer", async t => {
+  const { sound, starts } = await browser(t);
+  sound.unlockPackSound();
+  await sound.playPackSound("finale");
+  assert.equal(starts.length, 1);
+  const [source] = starts;
+  assert.equal(source.buffer.name, "pack-tap.mp3");
+  assert.equal(source.args[1], 0.75);
+  assert.ok(Math.abs(source.args[2] - 1.45) < 0.001);
+  assert.deepEqual(source.level.gain.envelope.map(([gain]) => gain), [0, 1, 1, 0]);
 });
 
-test("the release UI does not expose sound or haptic settings", async () => {
-  const mobileSource = await readFile(mobileAppUrl, "utf8");
-  const [mobileSounds, foil] = await Promise.all([
-    readFile(mobileSoundsUrl, "utf8"),
-    readFile(foilUrl, "utf8"),
-  ]);
+test("trade notifications warm only their own cue, and all trade actions respect the same mute", async t => {
+  const { sound, requests, contexts, starts } = await browser(t);
+  sound.unlockTradeNotifications();
+  assert.deepEqual(requests, ["trade-incoming.mp3"]);
+  assert.equal(starts.length, 0);
+  sound.preloadTradeSound();
+  sound.unlockTradeSound();
+  for (const cue of ["select", "sent", "incoming", "swap"]) await sound.playPackSound(cue);
+  assert.equal(contexts.length, 1);
+  assert.deepEqual(requests.sort(), ["trade-incoming.mp3", "trade-select.mp3", "trade-sent.mp3", "trade-swap.mp3"]);
+  assert.deepEqual(starts.map(source => source.buffer.name),
+    ["trade-select.mp3", "trade-sent.mp3", "trade-incoming.mp3", "trade-swap.mp3"]);
+  sound.setPackSoundEnabled(false);
+  await sound.playPackSound("incoming");
+  assert.equal(starts.length, 4);
+  assert.ok(starts.every(source => source.stopped));
+});
 
-  assert.doesNotMatch(mobileSource, /Sound Effects|Haptics|mobileSounds|playAchievementUnlockSound/);
-  assert.match(mobileSounds, /achievement-badge-pop-sound\.mp3/);
-  assert.match(mobileSounds, /playAchievementUnlockSound/);
-  assert.doesNotMatch(mobileSounds, /pack-open|scheduled-deal|scheduled-flip|final-card|rarity-hit|big-hit\.mp3|hit\.mp3|AudioContext/);
-  assert.doesNotMatch(foil, /getHitSoundType|NO_SOUND_CATEGORIES/);
-  await assert.rejects(access(desktopSoundsUrl));
+test("muting cuts off scheduled and decoding cues, persists across reloads, and works without storage", async t => {
+  const { sound, win, starts } = await browser(t);
+  sound.unlockPackSound();
+  await sound.playPackSound("foil", { delay: 1 });
+  const pending = sound.playPackSound("tap");
+  sound.setPackSoundEnabled(false);
+  assert.equal((await freshSound()).isPackSoundEnabled(), false);
+  await sound.playPackSound("swipe");
+  sound.setPackSoundEnabled(true);
+  await pending;
+  assert.equal(starts.length, 1);
+  assert.ok(starts[0].stopped);
+  Object.defineProperty(win, "localStorage", { get() { throw Error("unavailable"); } });
+  const privateTab = await freshSound();
+  assert.equal(privateTab.isPackSoundEnabled(), true);
+  privateTab.setPackSoundEnabled(false);
+  assert.equal(privateTab.isPackSoundEnabled(), false);
+});
+
+test("leaving the page or hiding it cancels playback and late loads cannot replay stale flips", async t => {
+  const { sound, doc, win, starts, clock } = await browser(t);
+  sound.unlockPackSound();
+  const late = sound.playPackSound("flip");
+  clock.mock.mockImplementation(() => 900);
+  await late;
+  assert.equal(starts.length, 0);
+  await sound.playPackSound("tap");
+  doc.hidden = true;
+  doc.dispatchEvent(new Event("visibilitychange"));
+  await sound.playPackSound("flip");
+  assert.equal(starts.length, 1);
+  assert.ok(starts[0].stopped);
+  doc.hidden = false;
+  await sound.playPackSound("swipe");
+  win.dispatchEvent(new Event("pagehide"));
+  assert.ok(starts[1].stopped);
+});
+
+test("native runtimes, browsers without audio, and failed fetches are silent", async t => {
+  const { sound, win, starts, contexts, requests } = await browser(t);
+  win.Capacitor = { isNativePlatform: () => true };
+  assert.equal(sound.isPackSoundEnabled(), false);
+  sound.preloadPackSound();
+  sound.unlockPackSound();
+  delete win.Capacitor;
+  const Audio = win.AudioContext;
+  delete win.AudioContext;
+  sound.preloadPackSound();
+  sound.unlockPackSound();
+  assert.equal(requests.length, 0);
+  assert.equal(contexts.length, 0);
+  win.webkitAudioContext = Audio;
+  globalThis.fetch = async () => { throw new Error("offline"); };
+  sound.unlockPackSound();
+  await sound.playPackSound("foil");
+  assert.equal(contexts.length, 1);
+  assert.equal(starts.length, 0);
+});
+
+test("mobile web sounds leave desktop, haptics and achievement audio untouched", async () => {
+  const mobile = await read("../mobile-app/src/App.jsx");
+  const desktop = await read("../src/components/CardReveal.jsx");
+  assert.doesNotMatch(mobile, /mobileHaptics|triggerRevealHaptic|playAchievementUnlockSound/);
+  assert.doesNotMatch(desktop, /playPackSound|unlockPackSound|AudioContext/);
 });

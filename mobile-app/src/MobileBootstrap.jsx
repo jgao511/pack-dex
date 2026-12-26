@@ -16,6 +16,7 @@ import {
 } from "./lib/mobileOnboardingBootstrap.js";
 import { loadRevealStyle, saveRevealStyle } from "./lib/revealStyle.js";
 import PackDexStartupAnimation from "./components/PackDexStartupAnimation.jsx";
+import { unlockPackSound } from "./lib/packSound.js";
 import "./components/MobileOnboarding.css";
 
 const ERA_ORDER = ["Mega Evolution", "Scarlet & Violet", "Sword & Shield", "Sun & Moon", "XY", "Vintage"];
@@ -117,6 +118,7 @@ function MobilePackReadyBootstrap({ set, onBack, onNeedApp }) {
     onNeedApp("collection");
   };
   const queueOpen = () => {
+    unlockPackSound();
     setPendingMobileBootstrapOpenRequested(true);
     setOpenRequested(true);
     onNeedApp("open");
@@ -259,6 +261,7 @@ function MobileOnboardingBootstrap({ onNeedApp }) {
     queueAction("start", selectedSetId);
   };
   const open = (event) => {
+    unlockPackSound();
     event?.preventDefault?.();
     writeChoiceState();
     queueAction("open", selectedSetId);
