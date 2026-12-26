@@ -3895,6 +3895,8 @@ function MobileApp({
   }, [onboardingPokemon?.id, onboardingStep]);
 
   useEffect(() => {
+    // The tutorial goes straight from the picker to the reveal, skipping the ready screen.
+    if (onboardingStep === "choose-set") preloadPackSound();
     if (onboardingStep) resetOnboardingScroll();
   }, [onboardingStep]);
 

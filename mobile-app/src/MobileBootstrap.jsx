@@ -16,7 +16,7 @@ import {
 } from "./lib/mobileOnboardingBootstrap.js";
 import { loadRevealStyle, saveRevealStyle } from "./lib/revealStyle.js";
 import PackDexStartupAnimation from "./components/PackDexStartupAnimation.jsx";
-import { unlockPackSound } from "./lib/packSound.js";
+import { preloadPackSound, unlockPackSound } from "./lib/packSound.js";
 import "./components/MobileOnboarding.css";
 
 const ERA_ORDER = ["Mega Evolution", "Scarlet & Violet", "Sword & Shield", "Sun & Moon", "XY", "Vintage"];
@@ -241,6 +241,10 @@ function MobileOnboardingBootstrap({ onNeedApp }) {
     : tutorialSets[0]?.id || "";
   const [step, setStep] = useState(resumableStep || "welcome");
   const [selectedSetId, setSelectedSetId] = useState(initialSetId);
+
+  useEffect(() => {
+    if (step === "choose-set") preloadPackSound();
+  }, [step]);
 
   if (savedState && !resumableStep) return <MobileTabBootstrap tab="open" />;
 

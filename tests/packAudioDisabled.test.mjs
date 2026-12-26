@@ -6,6 +6,13 @@ const read = path => readFile(new URL(path, import.meta.url), "utf8");
 let moduleId = 0;
 const freshSound = () => import(`../mobile-app/src/lib/packSound.js?test=${++moduleId}`);
 
+test("the first-pack picker warms the opening cues before the tutorial reveal", async () => {
+  const bootstrap = await read("../mobile-app/src/MobileBootstrap.jsx");
+  const app = await read("../mobile-app/src/App.jsx");
+  assert.match(bootstrap, /if \(step === "choose-set"\) preloadPackSound\(\)/);
+  assert.match(app, /if \(onboardingStep === "choose-set"\) preloadPackSound\(\)/);
+});
+
 // Stub the browser boundary so the real sound module runs with a controllable
 // clock, fetch, storage, and audio graph, including calls made before decode.
 async function browser(t) {
