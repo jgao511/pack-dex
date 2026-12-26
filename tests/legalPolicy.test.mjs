@@ -13,7 +13,7 @@ const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
 test("canonical legal documents describe the controlled web-advertising architecture accurately", () => {
   assert.deepEqual(LEGAL_ROUTES, { privacy: "/privacy", terms: "/terms" });
-  assert.equal(LEGAL_LAST_UPDATED, "August 12, 2026");
+  assert.equal(LEGAL_LAST_UPDATED, "December 26, 2026");
   assert.equal(PACKDEX_SUPPORT_EMAIL, "packdexsupport@gmail.com");
 
   const legalText = JSON.stringify(LEGAL_DOCUMENTS);
@@ -134,4 +134,11 @@ test("openPrivacyChoices dispatches one centralized event with its trigger", () 
     if (originalCustomEvent === undefined) delete globalThis.CustomEvent;
     else globalThis.CustomEvent = originalCustomEvent;
   }
+});
+
+test("privacy disclosures cover shared trade identity, filtering and deletion", () => {
+  const policy = JSON.stringify(LEGAL_DOCUMENTS.privacy);
+  assert.match(policy, /Trade ID.*display name.*listed cards/);
+  assert.match(policy, /automatically check names/);
+  assert.match(policy, /Deleting your account removes your trading profile/);
 });

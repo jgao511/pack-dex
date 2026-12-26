@@ -1,5 +1,5 @@
 export const PACKDEX_SUPPORT_EMAIL = "packdexsupport@gmail.com";
-export const LEGAL_LAST_UPDATED = "August 12, 2026";
+export const LEGAL_LAST_UPDATED = "December 26, 2026";
 
 export const LEGAL_ROUTES = {
   privacy: "/privacy",
@@ -29,6 +29,8 @@ export const LEGAL_DOCUMENTS = {
         title: "Information generated through use of PackDex",
         paragraphs: [
           "Using PackDex can generate records about simulated packs, virtual cards added to a collection, binder organization, wishlist activity, achievement progress, aggregate statistics, preferences, public pull shares, and security or abuse-prevention events.",
+          "PackDex assigns a Trade ID to permanent accounts and stores your chosen display name, trade listings, offers and trade history. Collectors who enter your Trade ID can see your display name and listed cards. Trading partners can also see your Trade ID, offer details and status. Choose a name that keeps your personal information private. We automatically check names for potentially offensive content, impersonation and contact details.",
+          "Deleting your account removes your trading profile, listings and associated offers, including those offers in the other collector’s history. Completed exchanges are not reversed.",
           "Simulated cards, pulls, achievements, statistics, and collection records are virtual records only. They do not represent a purchase or ownership of physical cards.",
         ],
       },

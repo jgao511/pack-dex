@@ -1,3 +1,4 @@
+import { displayNameIssue } from "./displayName.js";
 import { useEffect, useRef, useState } from "react";
 import { prettyCode } from "./useTrades.js";
 
@@ -78,17 +79,20 @@ export function TradeIdentity({ code }) {
 
 function NameForm({ trades, onDone, onCancel }) {
   const [value, setValue] = useState(trades.displayName || "");
-  const length = Array.from(value.trim()).length;
+  const displayName = value.trim().normalize("NFC");
+  const issue = displayNameIssue(displayName);
+  const valid = !issue;
   return <form className="tr-name" onSubmit={async e => {
     e.preventDefault();
-    if (await trades.perform("name", {displayName:value.trim()})) onDone?.();
+    if (valid && await trades.perform("name", {displayName})) onDone?.();
   }}>
     <label htmlFor="tr-name">{onDone ? "Display name" : "Choose a display name to trade"}</label>
-    <input id="tr-name" autoComplete="off" value={value} aria-label="Display name" placeholder="2–20 characters"
+    <input id="tr-name" aria-invalid={!!value && !valid} aria-describedby={value && !valid ? "tr-name-error" : undefined} autoComplete="off" value={value} aria-label="Display name" placeholder="2–20 characters"
       onChange={e => setValue(e.target.value)} required />
-    <button className="tr-small" type="submit" disabled={length < 2 || length > 20 || trades.busy}>Save name</button>
+    <button className="tr-small" type="submit" disabled={!valid || trades.busy}>Save name</button>
     {onCancel && <button type="button" className="tr-back" onClick={onCancel}>Cancel</button>}
-    {onDone && trades.error && <small className="tr-error" role="alert">{trades.error}</small>}
+    {!!value && !valid && <small id="tr-name-error" className="tr-error" role="alert">{issue}</small>}
+    {valid && onDone && trades.error && <small className="tr-error" role="alert">{trades.error}</small>}
   </form>;
 }
 
