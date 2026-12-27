@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "images": {
+    "xy12-12-charizard-ex": "xy12-12-charizard-ex-68e6739c42265b6b.webp",
+    "xy12-13-m_charizard-ex": "xy12-13-m_charizard-ex-266c246d65eb96fd.webp",
+    "xy12-16-ninetales_break": "xy12-16-ninetales_break-054adcd5e2075986.webp",
+    "xy12-21-blastoise-ex": "xy12-21-blastoise-ex-008e2266e151322e.webp",
+    "xy12-22-m_blastoise-ex": "xy12-22-m_blastoise-ex-18d8c5f8e61f1b2f.webp",
+    "xy12-26-slowbro-ex": "xy12-26-slowbro-ex-d58080031e62f95c.webp",
+    "xy12-27-m_slowbro-ex": "xy12-27-m_slowbro-ex-2c074245a03ed420.webp",
+    "xy12-32-starmie_break": "xy12-32-starmie_break-3dd29721ddabd09f.webp",
+    "xy12-46-nidoking_break": "xy12-46-nidoking_break-40be395fba74653c.webp",
+    "xy12-52-mewtwo-ex": "xy12-52-mewtwo-ex-b02e5b5d5920177c.webp",
+    "xy12-60-machamp_break": "xy12-60-machamp_break-2bf88e6bccbb8013.webp",
+    "xy12-64-pidgeot-ex": "xy12-64-pidgeot-ex-9a09f0d004f5f764.webp",
+    "xy12-65-m_pidgeot-ex": "xy12-65-m_pidgeot-ex-f2fb77b39d8bd4da.webp",
+    "xy12-72-dragonite-ex": "xy12-72-dragonite-ex-cac7b4fc9c311a83.webp",
+    "xy12-100-m_venusaur-ex": "xy12-100-m_venusaur-ex-f6a7085af053add0.webp",
+    "xy12-101-m_charizard-ex": "xy12-101-m_charizard-ex-3c4c836b69547dce.webp",
+    "xy12-102-m_blastoise-ex": "xy12-102-m_blastoise-ex-dda8b267df05611c.webp",
+    "xy12-103-mewtwo-ex": "xy12-103-mewtwo-ex-545031a69daf955f.webp",
+    "xy12-104-pidgeot-ex": "xy12-104-pidgeot-ex-7432eefdf2d6101a.webp",
+    "xy12-105-m_pidgeot-ex": "xy12-105-m_pidgeot-ex-8c6ef279e91cbbbe.webp",
+    "xy12-106-dragonite-ex": "xy12-106-dragonite-ex-63aac0a941d3c14f.webp",
+    "xy12-109-exeggutor": "xy12-109-exeggutor-7758738aad4f6ed0.webp",
+    "xy12-110-flying_pikachu": "xy12-110-flying_pikachu-5c3100fdfa3fc269.webp",
+    "xy12-111-surfing_pikachu": "xy12-111-surfing_pikachu-3f98b2a8bce3978f.webp",
+    "xy12-113-here_comes_team_rocket": "xy12-113-here_comes_team_rocket-5bcc5b0d38d40db3.webp"
+  }
+}

@@ -43,7 +43,9 @@ function decodeImage(url, priority) {
     img.onload = async () => {
       try {
         await img.decode?.();
-        finish(img.naturalWidth >= 700 && img.naturalHeight >= 1000);
+        // Some older sets top out at a genuine 600 x 825. The publisher
+        // checks the gain over the exact preview before listing each file.
+        finish(img.naturalWidth >= 600 && img.naturalHeight >= 800);
       } catch {
         finish(false);
       }

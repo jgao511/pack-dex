@@ -257,4 +257,9 @@ test("the real image decoder refuses a small preview and waits for decode before
   assert.equal(art.peek(ids[1]), undefined);
   finish();
   assert.equal(await large, "/hd/" + file(ids[1]));
+  size = [600, 825];
+  const vintage = art.load(ids[2]);
+  await tick();
+  finish();
+  assert.equal(await vintage, "/hd/" + file(ids[2]));
 });

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "images": {
+    "g1-1-venusaur-ex": "g1-1-venusaur-ex-e716da4f6690ec2e.webp",
+    "g1-2-m_venusaur-ex": "g1-2-m_venusaur-ex-d04ac8b1d9e934a3.webp",
+    "g1-10-leafeon-ex": "g1-10-leafeon-ex-48c0bd59434375fd.webp",
+    "g1-11-charizard-ex": "g1-11-charizard-ex-78dd10c2bcd23e29.webp",
+    "g1-12-m_charizard-ex": "g1-12-m_charizard-ex-e45e25061f9cd763.webp",
+    "g1-13-ninetales-ex": "g1-13-ninetales-ex-5a1916bca021deac.webp",
+    "g1-17-blastoise-ex": "g1-17-blastoise-ex-d581750e40080b19.webp",
+    "g1-18-m_blastoise-ex": "g1-18-m_blastoise-ex-40befb396c5d1d29.webp",
+    "g1-24-vaporeon-ex": "g1-24-vaporeon-ex-cc5f9a922f2f62ab.webp",
+    "g1-28-jolteon-ex": "g1-28-jolteon-ex-a6c19ee72ad3ceed.webp",
+    "g1-28a-jolteon-ex": "g1-28a-jolteon-ex-de275526c66b2a78.webp",
+    "g1-37-meowstic-ex": "g1-37-meowstic-ex-8a6be516ff76dd7d.webp",
+    "g1-46-golem-ex": "g1-46-golem-ex-ad08e23ee3323a6d.webp",
+    "g1-73a-team_flare_grunt": "g1-73a-team_flare_grunt-f00345695821eae9.webp",
+    "g1-rc6-flareon-ex": "g1-rc6-flareon-ex-3c08dbf8b1c00d6f.webp",
+    "g1-rc21-sylveon-ex": "g1-rc21-sylveon-ex-3e7dd04085772964.webp",
+    "g1-rc28-flareon-ex": "g1-rc28-flareon-ex-01501724cab384d2.webp",
+    "g1-rc29-pikachu": "g1-rc29-pikachu-d8357e8d497d0eb1.webp",
+    "g1-rc30-gardevoir-ex": "g1-rc30-gardevoir-ex-4c09adaf6aa41eb8.webp",
+    "g1-rc31-m_gardevoir-ex": "g1-rc31-m_gardevoir-ex-7794f57ca6259c86.webp",
+    "g1-rc32-sylveon-ex": "g1-rc32-sylveon-ex-051d75382c4d09f1.webp"
+  }
+}
