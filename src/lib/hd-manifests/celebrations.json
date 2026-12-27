@@ -1,12 +1,30 @@
 {
   "version": 1,
   "images": {
+    "celebrations-1-ho-oh": "celebrations-1-ho-oh-cf64996d1bbf3c82.webp",
+    "celebrations-2-reshiram": "celebrations-2-reshiram-7687bab1925a24b8.webp",
+    "celebrations-3-kyogre": "celebrations-3-kyogre-241e323289f86622.webp",
+    "celebrations-4-palkia": "celebrations-4-palkia-e52b6c274777241d.webp",
+    "celebrations-5-pikachu": "celebrations-5-pikachu-42b1b5a039b57edb.webp",
     "celebrations-6-flying-pikachu-v": "celebrations-6-flying-pikachu-v-b30c78376d5aea7e.webp",
     "celebrations-7-flying-pikachu-vmax": "celebrations-7-flying-pikachu-vmax-cc788bc77abe6f36.webp",
     "celebrations-8-surfing-pikachu-v": "celebrations-8-surfing-pikachu-v-c27c851dceb5fee7.webp",
     "celebrations-9-surfing-pikachu-vmax": "celebrations-9-surfing-pikachu-vmax-c0ed997d383b7ab1.webp",
+    "celebrations-10-zekrom": "celebrations-10-zekrom-0d2dd7bb3d2db394.webp",
+    "celebrations-11-mew": "celebrations-11-mew-bc3224cec3b01e4d.webp",
+    "celebrations-12-xerneas": "celebrations-12-xerneas-cdcc80cd0318bf56.webp",
+    "celebrations-13-cosmog": "celebrations-13-cosmog-34964f6a7949de04.webp",
+    "celebrations-14-cosmoem": "celebrations-14-cosmoem-fc194315067cab24.webp",
+    "celebrations-15-lunala": "celebrations-15-lunala-1d2bd87ab4fa279e.webp",
     "celebrations-16-zacian-v": "celebrations-16-zacian-v-f28094c912fe6459.webp",
+    "celebrations-17-groudon": "celebrations-17-groudon-853e90352397d50b.webp",
     "celebrations-18-zamazenta-v": "celebrations-18-zamazenta-v-29c37efd171aa1ec.webp",
-    "celebrations-24-professor-s-research-professor-oak": "celebrations-24-professor-s-research-professor-oak-7ed72444fb4008c2.webp"
+    "celebrations-19-yveltal": "celebrations-19-yveltal-91c087ed5c8507d2.webp",
+    "celebrations-20-dialga": "celebrations-20-dialga-8df829a1230e335c.webp",
+    "celebrations-21-solgaleo": "celebrations-21-solgaleo-a2a4332851a137b7.webp",
+    "celebrations-22-lugia": "celebrations-22-lugia-9246e735096a734b.webp",
+    "celebrations-23-professor-s-research-professor-oak": "celebrations-23-professor-s-research-professor-oak-f829cf24c317de88.webp",
+    "celebrations-24-professor-s-research-professor-oak": "celebrations-24-professor-s-research-professor-oak-7ed72444fb4008c2.webp",
+    "celebrations-25-mew": "celebrations-25-mew-b0036e36ef4c1187.webp"
   }
 }

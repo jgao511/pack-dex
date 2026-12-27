@@ -1,0 +1,1327 @@
+{
+  "revision": "90f27d0e14cefe48ccb2b8922a7a356b2fcf0072",
+  "phase": "all",
+  "sets": 109,
+  "totals": {
+    "total": 19148,
+    "hd": 15629,
+    "originalFull": 681,
+    "smallerSource": 298,
+    "review": 2540,
+    "pending": 0,
+    "outside": 0,
+    "bytes": 3007737970
+  },
+  "coverage": {
+    "151": {
+      "total": 207,
+      "hd": 205,
+      "originalFull": 2,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 37932956
+    },
+    "base-set": {
+      "total": 101,
+      "hd": 101,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 13172370
+    },
+    "jungle": {
+      "total": 64,
+      "hd": 64,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 8746528
+    },
+    "fossil": {
+      "total": 62,
+      "hd": 62,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 8518726
+    },
+    "base-set-2": {
+      "total": 130,
+      "hd": 130,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 16589806
+    },
+    "team-rocket": {
+      "total": 83,
+      "hd": 83,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 11479786
+    },
+    "gym-heroes": {
+      "total": 132,
+      "hd": 132,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 17127628
+    },
+    "gym-challenge": {
+      "total": 132,
+      "hd": 132,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 16965040
+    },
+    "neo-genesis": {
+      "total": 111,
+      "hd": 111,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 14759244
+    },
+    "neo-discovery": {
+      "total": 75,
+      "hd": 75,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 10660252
+    },
+    "neo-revelation": {
+      "total": 66,
+      "hd": 66,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 9114622
+    },
+    "neo-destiny": {
+      "total": 113,
+      "hd": 113,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 15571416
+    },
+    "legendary-collection": {
+      "total": 110,
+      "hd": 110,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 14309822
+    },
+    "expedition-base-set": {
+      "total": 165,
+      "hd": 165,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 22440332
+    },
+    "aquapolis": {
+      "total": 182,
+      "hd": 180,
+      "originalFull": 0,
+      "smallerSource": 1,
+      "review": 1,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 25306804
+    },
+    "skyridge": {
+      "total": 182,
+      "hd": 182,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 25657086
+    },
+    "ex-ruby-sapphire": {
+      "total": 109,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 103,
+      "review": 6,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "ex-sandstorm": {
+      "total": 100,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 97,
+      "review": 3,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "ex-dragon": {
+      "total": 100,
+      "hd": 100,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 15731080
+    },
+    "ex-team-magma-vs-team-aqua": {
+      "total": 96,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 96,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "ex-hidden-legends": {
+      "total": 101,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 101,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "ex-firered-leafgreen": {
+      "total": 115,
+      "hd": 115,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 29485030
+    },
+    "ex-team-rocket-returns": {
+      "total": 110,
+      "hd": 1,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 109,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 184440
+    },
+    "ex-deoxys": {
+      "total": 107,
+      "hd": 1,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 106,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 132536
+    },
+    "ex-emerald": {
+      "total": 106,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 106,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "ex-unseen-forces": {
+      "total": 144,
+      "hd": 28,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 116,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 4017908
+    },
+    "ex-delta-species": {
+      "total": 113,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 113,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "ex-legend-maker": {
+      "total": 92,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 92,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "ex-holon-phantoms": {
+      "total": 110,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 110,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "ex-crystal-guardians": {
+      "total": 100,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 100,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "ex-dragon-frontiers": {
+      "total": 101,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 101,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "ex-power-keepers": {
+      "total": 108,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 108,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "diamond-pearl": {
+      "total": 130,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 130,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "diamond-pearl-mysterious-treasures": {
+      "total": 124,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 124,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "diamond-pearl-secret-wonders": {
+      "total": 132,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 132,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "diamond-pearl-great-encounters": {
+      "total": 106,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 106,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "diamond-pearl-majestic-dawn": {
+      "total": 100,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 100,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "diamond-pearl-legends-awakened": {
+      "total": 146,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 146,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "diamond-pearl-stormfront": {
+      "total": 106,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 106,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "platinum": {
+      "total": 133,
+      "hd": 3,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 130,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 428832
+    },
+    "platinum-rising-rivals": {
+      "total": 120,
+      "hd": 1,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 119,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 128568
+    },
+    "platinum-supreme-victors": {
+      "total": 153,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 153,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "platinum-arceus": {
+      "total": 111,
+      "hd": 0,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 111,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "heartgold-soulsilver": {
+      "total": 124,
+      "hd": 124,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 27682680
+    },
+    "hs-unleashed": {
+      "total": 96,
+      "hd": 95,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 1,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 21495390
+    },
+    "hs-undaunted": {
+      "total": 91,
+      "hd": 91,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 19875312
+    },
+    "hs-triumphant": {
+      "total": 103,
+      "hd": 103,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 24381972
+    },
+    "call-of-legends": {
+      "total": 106,
+      "hd": 106,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 23459334
+    },
+    "black-white": {
+      "total": 115,
+      "hd": 115,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 19083398
+    },
+    "black-white-emerging-powers": {
+      "total": 98,
+      "hd": 98,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 17267256
+    },
+    "black-white-noble-victories": {
+      "total": 102,
+      "hd": 102,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 17907236
+    },
+    "black-white-next-destinies": {
+      "total": 103,
+      "hd": 103,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 18344706
+    },
+    "black-white-dark-explorers": {
+      "total": 111,
+      "hd": 110,
+      "originalFull": 0,
+      "smallerSource": 1,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 19957204
+    },
+    "black-white-dragons-exalted": {
+      "total": 128,
+      "hd": 128,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 24152350
+    },
+    "dragon-vault": {
+      "total": 21,
+      "hd": 21,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 4215854
+    },
+    "black-white-boundaries-crossed": {
+      "total": 153,
+      "hd": 153,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 27363826
+    },
+    "black-white-plasma-storm": {
+      "total": 138,
+      "hd": 138,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 25693292
+    },
+    "black-white-plasma-freeze": {
+      "total": 122,
+      "hd": 122,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 23313580
+    },
+    "black-white-plasma-blast": {
+      "total": 105,
+      "hd": 105,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 20145284
+    },
+    "black-white-legendary-treasures": {
+      "total": 140,
+      "hd": 140,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 26106148
+    },
+    "xy0": {
+      "total": 39,
+      "hd": 0,
+      "originalFull": 39,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "xy1": {
+      "total": 146,
+      "hd": 145,
+      "originalFull": 1,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 26643872
+    },
+    "xy2": {
+      "total": 110,
+      "hd": 104,
+      "originalFull": 6,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 20085614
+    },
+    "xy3": {
+      "total": 114,
+      "hd": 114,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 22663580
+    },
+    "xy4": {
+      "total": 124,
+      "hd": 122,
+      "originalFull": 2,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 23340816
+    },
+    "xy5": {
+      "total": 164,
+      "hd": 157,
+      "originalFull": 7,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 31856684
+    },
+    "dc1": {
+      "total": 34,
+      "hd": 0,
+      "originalFull": 26,
+      "smallerSource": 0,
+      "review": 8,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 0
+    },
+    "xy6": {
+      "total": 112,
+      "hd": 110,
+      "originalFull": 2,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 21867072
+    },
+    "xy7": {
+      "total": 101,
+      "hd": 100,
+      "originalFull": 1,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 20003300
+    },
+    "xy8": {
+      "total": 165,
+      "hd": 160,
+      "originalFull": 5,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 31484940
+    },
+    "xy9": {
+      "total": 126,
+      "hd": 123,
+      "originalFull": 3,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 23609146
+    },
+    "g1": {
+      "total": 117,
+      "hd": 113,
+      "originalFull": 4,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 20610606
+    },
+    "xy10": {
+      "total": 129,
+      "hd": 125,
+      "originalFull": 4,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 24563016
+    },
+    "xy11": {
+      "total": 116,
+      "hd": 112,
+      "originalFull": 4,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 22749012
+    },
+    "xy12": {
+      "total": 113,
+      "hd": 102,
+      "originalFull": 9,
+      "smallerSource": 0,
+      "review": 2,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 17807648
+    },
+    "sun-moon": {
+      "total": 164,
+      "hd": 162,
+      "originalFull": 2,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 31230752
+    },
+    "guardians-rising": {
+      "total": 180,
+      "hd": 180,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 35648828
+    },
+    "burning-shadows": {
+      "total": 177,
+      "hd": 176,
+      "originalFull": 1,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 34811942
+    },
+    "shining-legends": {
+      "total": 81,
+      "hd": 78,
+      "originalFull": 3,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 15283432
+    },
+    "crimson-invasion": {
+      "total": 126,
+      "hd": 126,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 25090308
+    },
+    "ultra-prism": {
+      "total": 178,
+      "hd": 170,
+      "originalFull": 8,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 33400980
+    },
+    "forbidden-light": {
+      "total": 150,
+      "hd": 143,
+      "originalFull": 7,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 27839322
+    },
+    "celestial-storm": {
+      "total": 187,
+      "hd": 182,
+      "originalFull": 5,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 34350930
+    },
+    "dragon-majesty": {
+      "total": 80,
+      "hd": 78,
+      "originalFull": 2,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 16198982
+    },
+    "lost-thunder": {
+      "total": 240,
+      "hd": 233,
+      "originalFull": 7,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 40658926
+    },
+    "team-up": {
+      "total": 198,
+      "hd": 188,
+      "originalFull": 10,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 36905272
+    },
+    "detective-pikachu": {
+      "total": 18,
+      "hd": 18,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 3222640
+    },
+    "unbroken-bonds": {
+      "total": 238,
+      "hd": 234,
+      "originalFull": 4,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 47442402
+    },
+    "unified-minds": {
+      "total": 261,
+      "hd": 258,
+      "originalFull": 3,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 51142662
+    },
+    "hidden-fates": {
+      "total": 163,
+      "hd": 68,
+      "originalFull": 95,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 12326504
+    },
+    "cosmic-eclipse": {
+      "total": 272,
+      "hd": 268,
+      "originalFull": 4,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 54834328
+    },
+    "sword-shield": {
+      "total": 216,
+      "hd": 212,
+      "originalFull": 4,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 37875404
+    },
+    "rebel-clash": {
+      "total": 209,
+      "hd": 208,
+      "originalFull": 1,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 41306192
+    },
+    "darkness-ablaze": {
+      "total": 201,
+      "hd": 198,
+      "originalFull": 3,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 40395926
+    },
+    "champions-path": {
+      "total": 80,
+      "hd": 78,
+      "originalFull": 2,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 15090534
+    },
+    "vivid-voltage": {
+      "total": 203,
+      "hd": 202,
+      "originalFull": 1,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 39173162
+    },
+    "shining-fates": {
+      "total": 195,
+      "hd": 72,
+      "originalFull": 123,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 13736608
+    },
+    "battle-styles": {
+      "total": 183,
+      "hd": 183,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 37061508
+    },
+    "chilling-reign": {
+      "total": 233,
+      "hd": 233,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 45757716
+    },
+    "evolving-skies": {
+      "total": 237,
+      "hd": 236,
+      "originalFull": 1,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 47592374
+    },
+    "celebrations": {
+      "total": 50,
+      "hd": 25,
+      "originalFull": 25,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 5400872
+    },
+    "fusion-strike": {
+      "total": 284,
+      "hd": 284,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 59212506
+    },
+    "brilliant-stars": {
+      "total": 216,
+      "hd": 185,
+      "originalFull": 31,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 36992016
+    },
+    "astral-radiance": {
+      "total": 246,
+      "hd": 216,
+      "originalFull": 30,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 43253346
+    },
+    "pokemon-go": {
+      "total": 88,
+      "hd": 87,
+      "originalFull": 1,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 18663512
+    },
+    "lost-origin": {
+      "total": 247,
+      "hd": 217,
+      "originalFull": 30,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 43982444
+    },
+    "silver-tempest": {
+      "total": 245,
+      "hd": 215,
+      "originalFull": 30,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 43536708
+    },
+    "crown-zenith": {
+      "total": 230,
+      "hd": 158,
+      "originalFull": 72,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 31306754
+    },
+    "scarlet-violet": {
+      "total": 258,
+      "hd": 254,
+      "originalFull": 4,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 51659324
+    },
+    "paldea-evolved": {
+      "total": 279,
+      "hd": 279,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 52871582
+    },
+    "obsidian-flames": {
+      "total": 230,
+      "hd": 229,
+      "originalFull": 1,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 48003238
+    },
+    "paradox-rift": {
+      "total": 266,
+      "hd": 266,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 57729872
+    },
+    "paldean-fates": {
+      "total": 245,
+      "hd": 245,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 48229824
+    },
+    "temporal-forces": {
+      "total": 218,
+      "hd": 218,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 48789550
+    },
+    "twilight-masquerade": {
+      "total": 226,
+      "hd": 225,
+      "originalFull": 1,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 43309474
+    },
+    "shrouded-fable": {
+      "total": 99,
+      "hd": 98,
+      "originalFull": 1,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 12410792
+    },
+    "stellar-crown": {
+      "total": 175,
+      "hd": 175,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 56634350
+    },
+    "surging-sparks": {
+      "total": 252,
+      "hd": 252,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 52222634
+    },
+    "prismatic-evolutions": {
+      "total": 180,
+      "hd": 180,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 38080546
+    },
+    "journey-together": {
+      "total": 190,
+      "hd": 190,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 39163368
+    },
+    "destined-rivals": {
+      "total": 244,
+      "hd": 242,
+      "originalFull": 2,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 50125454
+    },
+    "black-bolt": {
+      "total": 172,
+      "hd": 171,
+      "originalFull": 1,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 37082534
+    },
+    "white-flare": {
+      "total": 173,
+      "hd": 173,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 37800332
+    },
+    "mega-evolution": {
+      "total": 188,
+      "hd": 187,
+      "originalFull": 1,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 38762672
+    },
+    "phantasmal-flames": {
+      "total": 130,
+      "hd": 130,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 26768290
+    },
+    "ascended-heroes": {
+      "total": 295,
+      "hd": 249,
+      "originalFull": 46,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 50035518
+    },
+    "perfect-order": {
+      "total": 124,
+      "hd": 120,
+      "originalFull": 4,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 23993002
+    },
+    "chaos-rising": {
+      "total": 122,
+      "hd": 122,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 25236046
+    },
+    "pitch-black": {
+      "total": 120,
+      "hd": 120,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 24049206
+    },
+    "30th-celebration": {
+      "total": 191,
+      "hd": 191,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 27784770
+    },
+    "delta-reign": {
+      "total": 141,
+      "hd": 141,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 0,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 30078860
+    }
+  }
+}

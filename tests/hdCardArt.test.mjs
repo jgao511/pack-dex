@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import { setImmediate as tick } from "node:timers/promises";
 import { createHdCardArt } from "../src/lib/hdCardArt.js";
@@ -74,31 +74,46 @@ test("the default reader safely skips HD outside Vite and never fetches cross-or
   assert.equal(fetch.mock.callCount(), 0);
 });
 
-test("each active printing maps to its own set, while production skips undeployed sets", async () => {
+test("every catalog printing resolves to its exact deployed file or retains the original preview", async () => {
   const { activeSets } = await import("../src/data/sets.js");
+  const { getCardImageUrl } = await import("../src/utils/assetUrls.js");
+  const dir = new URL("../src/lib/hd-manifests/", import.meta.url);
+  const lists = new Map();
+  assert.deepEqual((await readdir(dir)).filter(name => name.endsWith(".json")).sort(),
+    Object.keys(deployedSets).map(id => id + ".json").sort());
+  for (const id of Object.keys(deployedSets)) {
+    const doc = JSON.parse(await readFile(new URL(id + ".json", dir), "utf8"));
+    assert.equal(doc.version, 1);
+    lists.set(id, doc);
+  }
   const prefixes = Object.fromEntries(activeSets.map(s => [s.id, s.vintage ? s.sourceSetId : s.id]));
   const all = make({ setPrefixes: prefixes });
-  const published = make();
+  let reads = 0, decodes = 0, listed = 0;
+  const published = make({ read(key) { reads++; return lists.get(key); }, decode() { decodes++; return {}; } });
   assert.equal(new Set(Object.values(prefixes)).size, activeSets.length);
   for (const set of activeSets) {
     const deployed = Object.hasOwn(deployedSets, set.id);
+    const files = lists.get(set.id)?.images || {};
+    const expected = Object.keys(files).length;
+    assert.equal(expected > 0, deployed);
+    let matches = 0;
     for (const card of set.cards) {
       assert.equal(all.key({ id: card.id }, set), card.id);
-      assert.equal(published.key(card, set), deployed ? card.id : "");
+      const key = published.key(card, set);
+      assert.equal(key, deployed ? card.id : "");
+      assert.ok(getCardImageUrl(card), "missing fallback " + card.id);
+      const file = files[card.id];
+      const url = await published.load(key);
+      assert.equal(url, file ? "/hd/" + file : undefined, card.id);
+      if (file) matches++;
     }
+    assert.equal(matches, expected, set.id);
+    listed += matches;
   }
+  assert.equal(reads, lists.size);
+  assert.equal(decodes, listed);
   for (const [setId, prefix] of Object.entries(deployedSets)) {
     assert.equal(prefix, prefixes[setId], setId);
-    const path = new URL(`../src/lib/hd-manifests/${setId}.json`, import.meta.url);
-    const doc = JSON.parse(await readFile(path, "utf8"));
-    const set = activeSets.find(s => s.id === setId);
-    const valid = new Set(set.cards.map(c => c.id));
-    const art = make({ read: () => doc });
-    assert.ok(Object.keys(doc.images).length, setId);
-    for (const [id, filename] of Object.entries(doc.images)) {
-      assert.ok(valid.has(id), id);
-      assert.equal(await art.load(id), "/hd/" + filename, id);
-    }
   }
 });
 

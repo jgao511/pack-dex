@@ -1,9 +1,23 @@
 {
   "version": 1,
   "images": {
+    "detective-pikachu-1-bulbasaur": "detective-pikachu-1-bulbasaur-94a9a0ca777f16e9.webp",
+    "detective-pikachu-2-ludicolo": "detective-pikachu-2-ludicolo-92588a13a4942ebc.webp",
+    "detective-pikachu-3-morelull": "detective-pikachu-3-morelull-d6cecdad51482a6e.webp",
+    "detective-pikachu-4-charmander": "detective-pikachu-4-charmander-513497b37c55242f.webp",
     "detective-pikachu-5-charizard": "detective-pikachu-5-charizard-a5a4b7794549c6bf.webp",
+    "detective-pikachu-6-arcanine": "detective-pikachu-6-arcanine-93765f14c5ca065d.webp",
+    "detective-pikachu-7-psyduck": "detective-pikachu-7-psyduck-3c33ab69907704b8.webp",
+    "detective-pikachu-8-magikarp": "detective-pikachu-8-magikarp-ea9239d2f46772f7.webp",
     "detective-pikachu-9-greninja": "detective-pikachu-9-greninja-7f777ef7ed40aa7e.webp",
+    "detective-pikachu-10-detective-pikachu": "detective-pikachu-10-detective-pikachu-6a281b2e62e86f02.webp",
+    "detective-pikachu-11-mr-mime": "detective-pikachu-11-mr-mime-7e3b7c1a097742c5.webp",
     "detective-pikachu-12-mewtwo": "detective-pikachu-12-mewtwo-4300871f12219d6c.webp",
-    "detective-pikachu-17-ditto": "detective-pikachu-17-ditto-3faeeec909d7755e.webp"
+    "detective-pikachu-13-machamp": "detective-pikachu-13-machamp-d5dd03e755db8916.webp",
+    "detective-pikachu-14-jigglypuff": "detective-pikachu-14-jigglypuff-1140d937e038b749.webp",
+    "detective-pikachu-15-snubbull": "detective-pikachu-15-snubbull-c34b1268dd93394a.webp",
+    "detective-pikachu-16-lickitung": "detective-pikachu-16-lickitung-7edb965a7ae346a5.webp",
+    "detective-pikachu-17-ditto": "detective-pikachu-17-ditto-3faeeec909d7755e.webp",
+    "detective-pikachu-18-slaking": "detective-pikachu-18-slaking-aed4cd7a63400fca.webp"
   }
 }
