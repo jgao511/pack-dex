@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import HdCardImage from "../HdCardImage.jsx";
 import { getCardImageUrl, getSetLogoUrl } from "../../utils/assetUrls.js";
 import { getDisplayCardName, getDisplayRarity } from "../../utils/packGenerator.js";
 import { getCardCount, getCollectionVisibleCards, getPullableCollectionCards } from "../../utils/collectionStorage.js";
@@ -248,7 +249,13 @@ export function OwnedCardPicker({ collection, binder, setList, onClose, onConfir
         {preview && (
           <div className="binder-card-preview-overlay" role="dialog" aria-modal="true" aria-label="Card preview">
             <button type="button" className="binder-preview-close" onClick={() => setPreview(null)}>‹ Back to cards</button>
-            <img src={cardImageUrl(preview.card, preview.set)} alt={getDisplayCardName(preview.card, preview.set)} />
+            <HdCardImage
+              card={preview.card}
+              set={preview.set}
+              src={cardImageUrl(preview.card, preview.set)}
+              alt={getDisplayCardName(preview.card, preview.set)}
+              decoding="async"
+            />
             <div>
               <strong>{getDisplayCardName(preview.card, preview.set)}</strong>
               <span>#{preview.card.number} · {getDisplayRarity(preview.card, preview.set)}</span>

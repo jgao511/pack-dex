@@ -53,6 +53,23 @@ test("shared swipe surface owns pointer cleanup, keyboard access, and reduced-mo
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
 });
 
+test("HD art is limited to inspection and the current Swipe card on the root site", async () => {
+  const [reveal, detail, foil, summary, collection] = await Promise.all([
+    read("../src/components/CardReveal.jsx"),
+    read("../src/components/CardDetailModal.jsx"),
+    read("../src/components/FoilCard.jsx"),
+    read("../src/components/PullSummary.jsx"),
+    read("../src/components/CollectionPage.jsx"),
+  ]);
+  assert.match(reveal, /preloadImage\(imageUrl,[\s\S]*isSwipeReveal \? warmHdPack\(cards, set\) : null/);
+  assert.match(reveal, /isCancelled = true;\s*cancelHdWarmup\?\.\(\)/);
+  assert.match(reveal, /<SwipeRevealSurface[\s\S]*preferHd=\{isCurrent\}/);
+  assert.doesNotMatch(reveal.slice(reveal.indexOf('className="reveal-grid"')), /preferHd/);
+  assert.doesNotMatch(summary + collection, /preferHd|warmHdPack/);
+  assert.match(detail, /<FoilCard[^>]*preferHd/);
+  assert.match(foil, /preferHd = false[\s\S]*preferHd \? HdCardImage : "img"/);
+});
+
 test("canonical reveal completion is claimed once and interactive ads remain governed by reveal screen state", async () => {
   const [cardReveal, app, packOpening, canonicalStyles] = await Promise.all([
     read("../src/components/CardReveal.jsx"),

@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
+import HdCardImage from "../../src/components/HdCardImage.jsx";
 import { getSetCardById, sets } from "../../src/data/sets.js";
 import { getCardImageUrl } from "../../src/utils/assetUrls.js";
 import { getPublicPullShare } from "../../src/lib/publicPullShares.js";
 import { selectFeaturedPull } from "../../src/utils/rarityRank.js";
 import "./PublicPullSharePage.css";
 
-function ShareCardImage({ card, className = "" }) {
+function ShareCardImage({ card, featuredSet, className = "" }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <div className={`public-share-image-fallback ${className}`}>Image unavailable</div>;
-  return <img className={className} src={getCardImageUrl(card)} alt={card.name} loading="eager" decoding="async" onError={() => setFailed(true)} />;
+  const props = { className, src: getCardImageUrl(card), alt: card.name, loading: "eager", decoding: "async", onError: () => setFailed(true) };
+  return featuredSet ? <HdCardImage card={card} set={featuredSet} {...props} /> : <img {...props} />;
 }
 
 function ShareBrand() {
@@ -29,7 +31,7 @@ export default function PublicPullSharePage({ shareCode }) {
         if (!data || !set) throw new Error("Share not found.");
         const cards = cardIds.map((id) => getSetCardById(set, id, { includeLegacy: true }));
         if (cards.some((card) => !card)) throw new Error("Share not found.");
-        if (active) setState({ status: "loaded", share: { ...data, setName: set.name, cards } });
+        if (active) setState({ status: "loaded", share: { ...data, set, cards } });
       } catch {
         if (active) setState({ status: "not-found", share: null });
       }
@@ -41,7 +43,7 @@ export default function PublicPullSharePage({ shareCode }) {
   }, [shareCode]);
 
   useEffect(() => {
-    const title = state.share ? `${state.share.setName} Pull | PackDex` : "Shared Pull | PackDex";
+    const title = state.share ? `${state.share.set.name} Pull | PackDex` : "Shared Pull | PackDex";
     document.title = title;
     const values = { description: "Look what I pulled on PackDex!", "og:title": title, "og:description": "Look what I pulled on PackDex!" };
     Object.entries(values).forEach(([name, content]) => {
@@ -55,7 +57,7 @@ export default function PublicPullSharePage({ shareCode }) {
     link.href = `${window.location.origin}/mobile-app/share/${encodeURIComponent(shareCode)}`;
   }, [state.share, shareCode]);
 
-  const bestPullIndex = state.share?.cards?.length ? selectFeaturedPull(state.share.cards, sets.find((candidate) => candidate.id === (state.share.set_id || state.share.setId)))?.index ?? state.share.cards.length - 1 : -1;
+  const bestPullIndex = state.share?.cards?.length ? selectFeaturedPull(state.share.cards, state.share.set)?.index ?? state.share.cards.length - 1 : -1;
   const bestPull = state.share?.cards?.[bestPullIndex];
   const others = useMemo(() => state.share?.cards?.filter((_, index) => index !== bestPullIndex) || [], [bestPullIndex, state.share]);
 
@@ -64,8 +66,8 @@ export default function PublicPullSharePage({ shareCode }) {
 
   const gridRemainder = others.length % 3;
   return <main className="public-share-page">
-    <header className="public-share-header"><ShareBrand /><h1>LOOK WHAT I PULLED!</h1><p>{state.share.setName}{state.share.pack_number ? ` · Pack #${state.share.pack_number}` : ""}</p></header>
-    <section className="public-share-hero"><ShareCardImage card={bestPull} /></section>
+    <header className="public-share-header"><ShareBrand /><h1>LOOK WHAT I PULLED!</h1><p>{state.share.set.name}{state.share.pack_number ? ` · Pack #${state.share.pack_number}` : ""}</p></header>
+    <section className="public-share-hero"><ShareCardImage card={bestPull} featuredSet={state.share.set} /></section>
     {others.length > 0 && <section className={`public-share-card-grid remainder-${gridRemainder}`}>{others.map((card, index) => <ShareCardImage key={`${card.id}-${index}`} card={card} />)}</section>}
     <footer className="public-share-page-footer"><p>Opened on PackDex.</p><a href="/mobile-app">Open a Pack</a></footer>
   </main>;

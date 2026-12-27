@@ -4,6 +4,7 @@ import { isImageLoaded, markImageLoaded, preloadImage } from "../utils/imageCach
 import { getFoilProfile } from "../utils/foil.js";
 import { getDisplayCardName } from "../utils/packGenerator.js";
 import { markRenderedImageError, markRenderedImageLoad, markRenderedImageSrc } from "../utils/imageDebug.js";
+import HdCardImage from "./HdCardImage.jsx";
 import TiltCardFrame from "./TiltCardFrame.jsx";
 
 function FoilCard({
@@ -17,6 +18,7 @@ function FoilCard({
   enableCursorBlob = false,
   enableTiltFoil = true,
   showFoil = true,
+  preferHd = false,
   useCardBackPlaceholder = false,
   imageDebugMeta = null,
   inspectionGlowStrength = "none",
@@ -29,6 +31,7 @@ function FoilCard({
   const cardBackUrl = getCardBackUrl();
   const displayName = getDisplayCardName(card, set);
   const shouldUsePlaceholder = useCardBackPlaceholder;
+  const CardArt = preferHd ? HdCardImage : "img";
 
   useEffect(() => {
     let isMounted = true;
@@ -97,7 +100,8 @@ function FoilCard({
             {card.rarity && <span>{card.rarity}</span>}
           </div>
         ) : (
-          <img
+          <CardArt
+            {...(preferHd ? { card, set } : {})}
             ref={imgRef}
             className="foil-card__image"
             src={displaySrc || imageUrl || ""}
@@ -111,7 +115,7 @@ function FoilCard({
             onLoad={(event) => {
               setLoaded(displaySrc === imageUrl || variant === "reveal");
               if ((displaySrc === imageUrl || variant === "reveal") && imageUrl) {
-                markImageLoaded(imageUrl);
+                if (event.currentTarget.dataset.hd !== "true") markImageLoaded(imageUrl);
                 if (imageDebugMeta?.packId) {
                   markRenderedImageLoad(
                     imageDebugMeta.packId,

@@ -1,0 +1,67 @@
+/* Keep the controls outside the phone and all of its reveal layers. */
+#root {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 454px);
+  justify-content: center;
+  align-items: center;
+  column-gap: clamp(20px, 4vw, 64px);
+}
+#root > .mobile-app { background: transparent; }
+.hd-tools {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 8px;
+  color: #faf8ff;
+}
+.hd-tools h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -.045em; }
+.hd-tools h1 span { color: #b79aff; }
+.hd-tools p, .hd-tools output { margin: 0; line-height: 1.55; font-size: 13px; color: #b9bdd1; }
+.hd-tools output { font-variant-numeric: tabular-nums; min-height: 20px; color: #c9b6ff; }
+.hd-pick, .hd-options { display: flex; gap: 4px; min-width: 0; }
+.hd-tools select, .hd-tools button, .hd-options {
+  border-radius: 12px;
+  color: inherit;
+  background: #15162b;
+  border: 1px solid #373655;
+}
+.hd-tools select, .hd-tools button {
+  display: grid;
+  place-items: center;
+  padding: 0 8px;
+  min-height: 42px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+}
+.hd-pick select { min-width: 0; flex: 1; }
+.hd-pick button { width: 42px; }
+.hd-options { padding: 3px; }
+.hd-options button { border: 0; background: transparent; flex: 1; border-radius: 9px; min-height: 36px; color: #c7c6db; }
+.hd-tools button:hover { background-color: #312b57; }
+.hd-tools button[aria-pressed="true"] { color: #171126; background-color: #b79aff; }
+.hd-tools :focus-visible { outline: 2px solid white; outline-offset: 2px; }
+
+/* The fixture has no account, sharing, trading, or other set destinations. */
+#root :is(.account-notice, .bottom-tabs, .pack-actions .secondary-action,
+  .inspect-wishlist-action, .tcgplayer-card-link, .inspect-explore-links) { display: none; }
+#root .pack-actions .primary-action { grid-column: 1 / -1; }
+#root .screen-open { padding-bottom: 16px; }
+#root .inspect-modal { max-height: 100%; overflow-y: auto; }
+@media (max-width: 765px) {
+  #root {
+    --tools-height: 96px;
+    grid-template-columns: minmax(0, 454px);
+    grid-template-rows: var(--tools-height) minmax(0, 1fr);
+    height: 100dvh;
+  }
+  .hd-tools { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 6px; padding: 4px 10px; }
+  .hd-tools h1, .hd-tools p { display: none; }
+  .hd-tools output { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; font-size: 12px; }
+  .hd-tools button, .hd-tools select { padding: 0 4px; font-size: 12px; min-height: 32px; }
+  .hd-pick { grid-column: 1; grid-row: 1; min-height: 38px; }
+  .hd-pick button { width: 36px; }
+  #root .mobile-app, #root .phone-shell { height: calc(100dvh - var(--tools-height)); min-height: 0; padding: 0; }
+  #root .pack-stage.is-ready { min-height: 0; }
+  #root .inspect-backdrop { grid-template-rows: minmax(0, 1fr); }
+}

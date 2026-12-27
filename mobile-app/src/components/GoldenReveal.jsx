@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import HdCardImage from "../../../src/components/HdCardImage.jsx";
 import "./GoldenReveal.css";
 
 // The original choreography has a half-second lead-in. Start at first contact.
@@ -236,7 +237,7 @@ function drawFrame(scene, layers, t) {
   glow(front, x, y, w * 0.72, h * 0.75, "255,210,129", 0.25 * peak(1.60, 0.10));
 }
 
-export default function GoldenReveal({ source, faceSrc, backSrc, onComplete, speed = 1 }) {
+export default function GoldenReveal({ source, card, set, faceSrc, backSrc, onComplete, speed = 1 }) {
   const host = source?.closest(".onboarding-layer, .phone-shell");
   const overlay = useRef(null);
   const done = useRef(onComplete);
@@ -320,7 +321,7 @@ export default function GoldenReveal({ source, faceSrc, backSrc, onComplete, spe
       <div className="golden-reveal-card">
         <div className="golden-reveal-surface">
           <img src={backSrc} alt="" />
-          <img className="golden-reveal-face" src={faceSrc} alt="" />
+          <HdCardImage className="golden-reveal-face" card={card} set={set} src={faceSrc} alt="" />
           <div className="golden-reveal-gloss" />
           <div className="golden-reveal-band" />
           <div className="golden-reveal-rim" />

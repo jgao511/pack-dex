@@ -90,6 +90,8 @@ import { getRarityVisualClass, isRarePlusVisual } from "./utils/rarityPresentati
 import InspectionBorderGlow from "../../src/components/InspectionBorderGlow.jsx";
 import GoldenReveal, { GOLDEN_DURATION_MS } from "./components/GoldenReveal.jsx";
 import SwipeRareReveal from "./components/SwipeRareReveal.jsx";
+import HdCardImage from "../../src/components/HdCardImage.jsx";
+import { warmHdPack } from "../../src/lib/hdCardArt.js";
 import { buildRevealPlan, isFullGodPack } from "./lib/revealEffects.js";
 import GodPackWave from "./components/GodPackWave.jsx";
 import {
@@ -649,6 +651,7 @@ function preventCardImageBrowserAction(event) {
 function CardImage({
   card,
   set,
+  preferHd = false,
   className = "",
   withEffects = false,
   celebrateReveal = false,
@@ -660,6 +663,7 @@ function CardImage({
   const foilProfile = getFoilProfile(card, set);
   const showEffects = withEffects && foilProfile !== "none";
   const imageUrl = getPackCardImageUrl(card, set);
+  const Art = preferHd ? HdCardImage : "img";
 
   return (
     <span
@@ -669,7 +673,8 @@ function CardImage({
       onContextMenu={preventCardImageBrowserAction}
       onDragStart={preventCardImageBrowserAction}
     >
-      <img
+      <Art
+        {...(preferHd ? { card, set } : {})}
         src={imageUrl}
         alt={getDisplayCardName(card, set)}
         loading={loading}
@@ -1331,6 +1336,7 @@ function SwipeRevealDeck({
           key={index}
           card={card}
           set={selectedSet}
+          preferHd={isCurrent}
           withEffects={isCurrent && isFoilHit(card, selectedSet)}
           celebrateReveal={false}
           isFinal={isFinal}
@@ -1381,6 +1387,15 @@ function PackScreen({
   onTutorialContinue,
 }) {
   const stageRef = useRef(null);
+  // Start when the player opens the pack, alongside the existing preview
+  // pipeline. Neither the animation nor saving waits on the HD requests.
+  useEffect(() => {
+    if (stage !== "revealing" || !pack?.length) return;
+    if (!tutorialMode && activeRevealStyle === "swipe") return warmHdPack(pack, selectedSet);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    return warmHdPack(pack.filter((_, i) => revealPlan[i] !== "normal"), selectedSet);
+  }, [stage, pack, selectedSet, activeRevealStyle, tutorialMode, revealPlan]);
+
   useEffect(() => {
     if (stage !== "ready" || !selectedSet || !pack?.length) return undefined;
     preloadPackSound();
@@ -1618,6 +1633,8 @@ function PackScreen({
       {isRevealing && spotlight && (
         <GoldenReveal
           key={spotlight.index}
+          card={pack[spotlight.index]}
+          set={selectedSet}
           source={spotlight.source}
           faceSrc={getPackCardImageUrl(pack[spotlight.index], selectedSet)}
           backSrc={getCardBackUrl()}
@@ -2228,7 +2245,7 @@ function CardInspectModal({ item, collection, user, trades, wishlistKeys, wishli
           onLostPointerCapture={handleLostInspectPointerCapture}
         >
           <InspectionBorderGlow strength={minimalPreview ? "none" : getInspectionGlowStrength(card, set)}>
-            <CardImage card={card} set={set} className="inspect-card-image" withEffects={!minimalPreview && isFoilHit(card, set)} isFinal />
+            <CardImage card={card} set={set} preferHd className="inspect-card-image" withEffects={!minimalPreview && isFoilHit(card, set)} isFinal />
           </InspectionBorderGlow>
         </div>
         <div className="inspect-card-copy">

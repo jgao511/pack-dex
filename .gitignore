@@ -8,6 +8,7 @@ tests/fixtures/scanner/local-pixel/
 .cache/price-audit/
 .wrangler/
 .codex-*
+.hd-local/
 /dist/
 artifacts/ad-rail-qa/
 artifacts/mobile-performance-qa/

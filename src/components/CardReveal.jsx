@@ -4,6 +4,7 @@ import SwipeRevealSurface from "./reveal/SwipeRevealSurface.jsx";
 import "./reveal/CanonicalPhoneReveal.css";
 import { getCardBackUrl, getCardImageUrl } from "../utils/assetUrls.js";
 import { preloadImage } from "../utils/imageCache.js";
+import { warmHdPack } from "../lib/hdCardArt.js";
 import { isHigherThanRare, isSubsetCard } from "../utils/packGenerator.js";
 import {
   claimTapRevealInput,
@@ -132,6 +133,9 @@ function CardReveal({
       });
     });
 
+    // Automatic and tap reveal only show thumbnails. Warm art for Swipe after all previews start.
+    const cancelHdWarmup = isSwipeReveal ? warmHdPack(cards, set) : null;
+
     dealTimerRef.current = window.setTimeout(() => {
       if (isCancelled) return;
       markDealStart(imageDebugPackId);
@@ -146,6 +150,7 @@ function CardReveal({
 
     return () => {
       isCancelled = true;
+      cancelHdWarmup?.();
       clearTimers();
     };
   }, [activeRevealStyle, cards]);
@@ -264,10 +269,12 @@ function CardReveal({
           underCardClassName="canonical-phone-swipe-reveal__under-card"
           primaryCardClassName="canonical-phone-swipe-reveal__primary-card"
           cardFaceClassName="canonical-phone-swipe-reveal__card-face"
-          renderCard={(card, index) => (
+          renderCard={(card, index, { isCurrent }) => (
             <FoilCard
+              key={index}
               card={card}
               set={set}
+              preferHd={isCurrent}
               interactive={false}
               useCardBackPlaceholder={false}
               imageDebugMeta={{ packId: imageDebugPackIdRef.current, slot: index }}

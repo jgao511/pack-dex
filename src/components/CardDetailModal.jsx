@@ -53,6 +53,7 @@ function CardDetailModal({
           card={card}
           set={set}
           variant="detail"
+          preferHd
           className={collected ? "" : "is-uncollected-preview"}
           enableTransform
           enableCursorBlob={false}
