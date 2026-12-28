@@ -42,6 +42,7 @@ async function verify(page, prefix) {
       Number(/CollectionPage|publicPullShares|\/App-/.test(b)) - Number(/CollectionPage|publicPullShares|\/App-/.test(a)));
   }
   assert(module, "HD module not yet served by " + page + " " + entries[0]);
+  assert(module.body.includes("swipePeek") && module.body.includes(".watch("), "Waiting for HD swipe peeks on " + page);
   const refs = [...module.body.matchAll(/\.\/hd-manifests\/([a-zA-Z0-9_-]+)\.json["'`]:[^}]{1,110}?import\(["'`]([^"'`]+\.js)["'`]\)/g)];
   const paths = Object.fromEntries(refs.map(m => [m[1], new URL(m[2], module.url).href]));
   assert.equal(Object.keys(paths).length, Object.keys(lists).length, "Pending set lists " + page);

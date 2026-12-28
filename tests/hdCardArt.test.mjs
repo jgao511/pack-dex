@@ -169,6 +169,40 @@ test("the first reveal and inspection share a request and reuse an already decod
   assert.deepEqual(loads, [[url, "low"]]);
 });
 
+test("the next face can use decoded HD before a gesture without starting another request", async () => {
+  const calls = [], seen = [];
+  const art = make({ decode: url => { calls.push(url); return {}; } });
+  const stop = art.watch(ids[1], url => seen.push(url));
+  await tick();
+  assert.deepEqual(calls, []);
+  art.warm(pack, set);
+  await tick();
+  stop();
+  assert.deepEqual(seen, ["/hd/" + file(ids[1])]);
+  assert.equal(art.peek(ids[1]), seen[0]);
+  assert.equal(await art.load(ids[1]), seen[0]);
+  assert.deepEqual(calls, ids.map(key => "/hd/" + file(key)));
+});
+
+test("a late download stays hidden during a peek and is ready on cancel or promotion", async () => {
+  const seen = [];
+  let finish;
+  const art = make({ decode: () => new Promise(resolve => { finish = resolve; }) });
+  const stop = art.watch(id, url => seen.push(url));
+  art.warm(pack.slice(0, 1), set);
+  await tick();
+  stop();
+  finish({});
+  await tick();
+  assert.deepEqual(seen, []);
+  assert.equal(art.peek(id), "/hd/" + file(id));
+  art.watch(id, url => seen.push(url))();
+  assert.deepEqual(seen, [art.peek(id)]);
+  art.invalidate(id);
+  art.watch(id, url => seen.push(url))();
+  assert.equal(seen.length, 1);
+});
+
 test("leaving a pack cancels the queue and at most two background decodes start", async () => {
   const pending = [];
   const art = make({ decode: () => new Promise(resolve => pending.push(resolve)) });

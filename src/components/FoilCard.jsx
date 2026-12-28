@@ -19,6 +19,7 @@ function FoilCard({
   enableTiltFoil = true,
   showFoil = true,
   preferHd = false,
+  swipePeek,
   useCardBackPlaceholder = false,
   imageDebugMeta = null,
   inspectionGlowStrength = "none",
@@ -101,7 +102,7 @@ function FoilCard({
           </div>
         ) : (
           <CardArt
-            {...(preferHd ? { card, set } : {})}
+            {...(preferHd ? { card, set, swipePeek } : {})}
             ref={imgRef}
             className="foil-card__image"
             src={displaySrc || imageUrl || ""}

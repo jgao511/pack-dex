@@ -65,6 +65,7 @@ export function createHdCardArt({
   const indexes = new Map();
   // A decoded 733 x 1024 card takes ~3 MB. Keep at most one pack hot.
   const ready = new Map();
+  const watchers = new Map();
 
   function setFor(id) {
     if (!base || typeof id !== "string" || !/^(?:[A-Za-z0-9_]+(?:[.-][A-Za-z0-9_]+)*|ex10-[!?])$/.test(id)) return;
@@ -101,6 +102,20 @@ export function createHdCardArt({
     return hit && now() < hit.expires ? hit.url : undefined;
   }
 
+  // The next Swipe face can follow pack warmup without starting a third
+  // download or bypassing Save-Data. Replay a hit if it finished mid-drag.
+  function watch(id, receive) {
+    if (!watchers.has(id)) watchers.set(id, new Set());
+    const listeners = watchers.get(id);
+    listeners.add(receive);
+    const cached = peek(id);
+    if (cached) receive(cached);
+    return () => {
+      listeners.delete(receive);
+      if (!listeners.size) watchers.delete(id);
+    };
+  }
+
   function invalidate(id) {
     ready.delete(id);
     indexes.get(setFor(id))?.failed.set(id, now() + retryMs);
@@ -123,6 +138,7 @@ export function createHdCardArt({
       if (index !== indexes.get(setId) || now() >= index.expires) return;
       if (ready.size >= 10) ready.delete(ready.keys().next().value);
       ready.set(id, { img, url, expires: index.expires });
+      watchers.get(id)?.forEach(receive => receive(url));
       return url;
     }).catch(() => {
       if (index === indexes.get(setId)) invalidate(id);
@@ -144,7 +160,7 @@ export function createHdCardArt({
     return () => { cancelled = true; };
   }
 
-  return { key, peek, load, warm, invalidate };
+  return { key, peek, watch, load, warm, invalidate };
 }
 
 export const hdCardArt = createHdCardArt({ baseUrl: import.meta.env?.VITE_HD_CARD_ART_BASE_URL });

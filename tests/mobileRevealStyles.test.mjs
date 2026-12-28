@@ -147,6 +147,8 @@ test("swipe exposes the next face during a drag but only animates the active car
   assert.match(sharedSwipe, /Swipe the card to reveal the next card/);
   assert.match(sharedSwipe, /is-repositioning/);
   assert.match(sharedSwipe, /renderCard\(nextCard, activeIndex \+ 1, \{ isCurrent: false/);
+  assert.match(sharedSwipe, /swipePeek: isDragging \|\| exitDirection \? "held" : "waiting"/);
+  assert.match(swipeDeck, /preferHd\s+swipePeek=\{swipePeek\}/);
   assert.doesNotMatch(sharedSwipe, /approachingHit|is-rare-next/);
   assert.match(swipeDeck, /index === activeIndex \? \[/);
   assert.match(swipeDeck, /withEffects=\{isCurrent && isFoilHit/);

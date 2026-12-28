@@ -53,7 +53,7 @@ test("shared swipe surface owns pointer cleanup, keyboard access, and reduced-mo
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
 });
 
-test("HD art is limited to inspection and the current Swipe card on the root site", async () => {
+test("HD art follows the current and next Swipe cards and stays out of grids", async () => {
   const [reveal, detail, foil, summary, collection] = await Promise.all([
     read("../src/components/CardReveal.jsx"),
     read("../src/components/CardDetailModal.jsx"),
@@ -63,7 +63,7 @@ test("HD art is limited to inspection and the current Swipe card on the root sit
   ]);
   assert.match(reveal, /preloadImage\(imageUrl,[\s\S]*isSwipeReveal \? warmHdPack\(cards, set\) : null/);
   assert.match(reveal, /isCancelled = true;\s*cancelHdWarmup\?\.\(\)/);
-  assert.match(reveal, /<SwipeRevealSurface[\s\S]*preferHd=\{isCurrent\}/);
+  assert.match(reveal, /<SwipeRevealSurface[\s\S]*preferHd\s+swipePeek=\{swipePeek\}/);
   assert.doesNotMatch(reveal.slice(reveal.indexOf('className="reveal-grid"')), /preferHd/);
   assert.doesNotMatch(summary + collection, /preferHd|warmHdPack/);
   assert.match(detail, /<FoilCard[^>]*preferHd/);

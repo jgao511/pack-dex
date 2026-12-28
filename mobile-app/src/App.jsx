@@ -652,6 +652,7 @@ function CardImage({
   card,
   set,
   preferHd = false,
+  swipePeek,
   className = "",
   withEffects = false,
   celebrateReveal = false,
@@ -674,7 +675,7 @@ function CardImage({
       onDragStart={preventCardImageBrowserAction}
     >
       <Art
-        {...(preferHd ? { card, set } : {})}
+        {...(preferHd ? { card, set, swipePeek } : {})}
         src={imageUrl}
         alt={getDisplayCardName(card, set)}
         loading={loading}
@@ -1331,12 +1332,13 @@ function SwipeRevealDeck({
         getRarityVisualClass(card, selectedSet),
         isFoilHit(card, selectedSet) && "is-hit",
       ].filter(Boolean).join(" ") : ""}
-      renderCard={(card, index, { isCurrent, isFinal }) => (
+      renderCard={(card, index, { isCurrent, isFinal, swipePeek }) => (
         <CardImage
           key={index}
           card={card}
           set={selectedSet}
-          preferHd={isCurrent}
+          preferHd
+          swipePeek={swipePeek}
           withEffects={isCurrent && isFoilHit(card, selectedSet)}
           celebrateReveal={false}
           isFinal={isFinal}

@@ -181,7 +181,9 @@ function SwipeRevealSurface({
             aria-hidden="true"
           >
             <span className={joinClasses("packdex-swipe-reveal__card-face", cardFaceClassName)}>
-              {renderCard(nextCard, activeIndex + 1, { isCurrent: false, isFinal: activeIndex + 1 === cards.length - 1 })}
+              {renderCard(nextCard, activeIndex + 1, { isCurrent: false, isFinal: activeIndex + 1 === cards.length - 1,
+                swipePeek: isDragging || exitDirection ? "held" : "waiting",
+              })}
             </span>
           </span>
         )}

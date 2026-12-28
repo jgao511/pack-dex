@@ -269,12 +269,13 @@ function CardReveal({
           underCardClassName="canonical-phone-swipe-reveal__under-card"
           primaryCardClassName="canonical-phone-swipe-reveal__primary-card"
           cardFaceClassName="canonical-phone-swipe-reveal__card-face"
-          renderCard={(card, index, { isCurrent }) => (
+          renderCard={(card, index, { swipePeek }) => (
             <FoilCard
               key={index}
               card={card}
               set={set}
-              preferHd={isCurrent}
+              preferHd
+              swipePeek={swipePeek}
               interactive={false}
               useCardBackPlaceholder={false}
               imageDebugMeta={{ packId: imageDebugPackIdRef.current, slot: index }}
