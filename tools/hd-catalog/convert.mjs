@@ -5,7 +5,8 @@ import sharp from "sharp";
 import { setPriority, constants } from "node:os";
 import { catalog, revision } from "./catalog.mjs";
 import { alignedMatch } from "./alignment.mjs";
-import { root, acquire, prepareCache, sha, atomic } from "./acquire.mjs";
+import { root, acquire, prepareCache, atomic } from "./acquire.mjs";
+import { encode } from "./encode.mjs";
 import { calculateVisualDescriptorFromRgba, compareVisualDescriptors } from "../../src/lib/cardScanner/localVisual/visualDescriptors.js";
 
 // Only use the two exact catalog URLs. Re-check decoded content against the
@@ -88,9 +89,7 @@ async function convert(item) {
     props.alignment = { passed:adjusted.pass, reason:adjusted.reason, ...adjusted.scores?.full, detailGain:adjusted.detailGain };
     if (!adjusted.pass) return { ...props, status:"art" };
   }
-  const webp = await sharp(original,{failOn:"warning"}).webp({quality:90,effort:5,smartSubsample:true}).toBuffer();
-  const file = item.id.replace("?","~3f").replace("!","~21") + "-" + sha(webp).slice(0,16) + ".webp";
-  if (!/^[A-Za-z0-9._~-]+\.webp$/.test(file)) throw new Error("Invalid output filename");
+  const { webp, file } = await encode(item.id, original);
   await atomic(join(folder,file),webp);
   return {...props,status:"ready",file,bytes:webp.length};
 }

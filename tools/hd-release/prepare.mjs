@@ -6,6 +6,7 @@ import { activeSets } from "../../src/data/sets.js";
 import { getPullableCollectionCards } from "../../src/utils/collectionStorage.js";
 import { getCardSourceId } from "../../src/lib/cardSourceIdentity.js";
 import { revision } from "../hd-catalog/catalog.mjs";
+import { reviews, reviewedResult } from "../hd-catalog/reviewed.mjs";
 import { createHdCardArt } from "../../src/lib/hdCardArt.js";
 import current from "../../src/lib/hdCardSets.json" with { type:"json" };
 
@@ -41,7 +42,9 @@ for (const set of activeSets) {
   const old = current[set.id] ? JSON.parse(await readFile(folder + set.id + ".json", "utf8")).images : {};
   for (const card of getPullableCollectionCards(set)) {
     const id = card.id;
-    const row = results.get(id);
+    const review = reviews.get(id);
+    const original = results.get(id);
+    const row = review && original ? reviewedResult(review, original) : original;
     counts.total++;
     if (rare && ["Common","Uncommon"].includes(card.rarity)) { counts.outside++; continue; }
     if (row) {
@@ -64,7 +67,8 @@ for (const set of activeSets) {
       assert.deepEqual([proof.width,proof.height],row.hd);
       assert(proof.width>=600 && proof.height>=800 && proof.width >= row.size[0]*1.5 && proof.height >= row.size[1]*1.5,id);
       assert(row.file.endsWith("-"+proof.hash.slice(0,16)+".webp"),id);
-      assert((row.score>=.95 && row.art>=.9) || row.alignment?.passed,id);
+      if (review) assert.equal(proof.hash, review.webpHash, id);
+      else assert((row.score>=.95 && row.art>=.9) || row.alignment?.passed,id);
       images[id] = row.file;
       counts.hd++;
       counts.bytes += proof.bytes;

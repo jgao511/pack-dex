@@ -1,16 +1,16 @@
 {
   "revision": "90f27d0e14cefe48ccb2b8922a7a356b2fcf0072",
   "phase": "all",
-  "sets": 109,
+  "sets": 117,
   "totals": {
     "total": 19148,
-    "hd": 15629,
+    "hd": 15649,
     "originalFull": 681,
-    "smallerSource": 298,
-    "review": 2540,
+    "smallerSource": 296,
+    "review": 2522,
     "pending": 0,
     "outside": 0,
-    "bytes": 3007737970
+    "bytes": 3013532142
   },
   "coverage": {
     "151": {
@@ -205,13 +205,13 @@
     },
     "ex-team-magma-vs-team-aqua": {
       "total": 96,
-      "hd": 0,
+      "hd": 1,
       "originalFull": 0,
-      "smallerSource": 96,
+      "smallerSource": 95,
       "review": 0,
       "pending": 0,
       "outside": 0,
-      "bytes": 0
+      "bytes": 234936
     },
     "ex-hidden-legends": {
       "total": 101,
@@ -245,13 +245,13 @@
     },
     "ex-deoxys": {
       "total": 107,
-      "hd": 1,
+      "hd": 2,
       "originalFull": 0,
       "smallerSource": 0,
-      "review": 106,
+      "review": 105,
       "pending": 0,
       "outside": 0,
-      "bytes": 132536
+      "bytes": 492982
     },
     "ex-emerald": {
       "total": 106,
@@ -265,13 +265,13 @@
     },
     "ex-unseen-forces": {
       "total": 144,
-      "hd": 28,
+      "hd": 31,
       "originalFull": 0,
       "smallerSource": 0,
-      "review": 116,
+      "review": 113,
       "pending": 0,
       "outside": 0,
-      "bytes": 4017908
+      "bytes": 4903238
     },
     "ex-delta-species": {
       "total": 113,
@@ -285,13 +285,13 @@
     },
     "ex-legend-maker": {
       "total": 92,
-      "hd": 0,
+      "hd": 1,
       "originalFull": 0,
       "smallerSource": 0,
-      "review": 92,
+      "review": 91,
       "pending": 0,
       "outside": 0,
-      "bytes": 0
+      "bytes": 390990
     },
     "ex-holon-phantoms": {
       "total": 110,
@@ -305,33 +305,33 @@
     },
     "ex-crystal-guardians": {
       "total": 100,
-      "hd": 0,
+      "hd": 1,
+      "originalFull": 0,
+      "smallerSource": 0,
+      "review": 99,
+      "pending": 0,
+      "outside": 0,
+      "bytes": 313992
+    },
+    "ex-dragon-frontiers": {
+      "total": 101,
+      "hd": 1,
       "originalFull": 0,
       "smallerSource": 0,
       "review": 100,
       "pending": 0,
       "outside": 0,
-      "bytes": 0
-    },
-    "ex-dragon-frontiers": {
-      "total": 101,
-      "hd": 0,
-      "originalFull": 0,
-      "smallerSource": 0,
-      "review": 101,
-      "pending": 0,
-      "outside": 0,
-      "bytes": 0
+      "bytes": 273582
     },
     "ex-power-keepers": {
       "total": 108,
-      "hd": 0,
+      "hd": 2,
       "originalFull": 0,
       "smallerSource": 0,
-      "review": 108,
+      "review": 106,
       "pending": 0,
       "outside": 0,
-      "bytes": 0
+      "bytes": 499560
     },
     "diamond-pearl": {
       "total": 130,
@@ -385,13 +385,13 @@
     },
     "diamond-pearl-legends-awakened": {
       "total": 146,
-      "hd": 0,
+      "hd": 1,
       "originalFull": 0,
       "smallerSource": 0,
-      "review": 146,
+      "review": 145,
       "pending": 0,
       "outside": 0,
-      "bytes": 0
+      "bytes": 226460
     },
     "diamond-pearl-stormfront": {
       "total": 106,
@@ -405,43 +405,43 @@
     },
     "platinum": {
       "total": 133,
-      "hd": 3,
+      "hd": 4,
       "originalFull": 0,
       "smallerSource": 0,
-      "review": 130,
+      "review": 129,
       "pending": 0,
       "outside": 0,
-      "bytes": 428832
+      "bytes": 762322
     },
     "platinum-rising-rivals": {
       "total": 120,
-      "hd": 1,
+      "hd": 2,
       "originalFull": 0,
       "smallerSource": 0,
-      "review": 119,
+      "review": 118,
       "pending": 0,
       "outside": 0,
-      "bytes": 128568
+      "bytes": 343738
     },
     "platinum-supreme-victors": {
       "total": 153,
-      "hd": 0,
+      "hd": 2,
       "originalFull": 0,
       "smallerSource": 0,
-      "review": 153,
+      "review": 151,
       "pending": 0,
       "outside": 0,
-      "bytes": 0
+      "bytes": 787468
     },
     "platinum-arceus": {
       "total": 111,
-      "hd": 0,
+      "hd": 3,
       "originalFull": 0,
       "smallerSource": 0,
-      "review": 111,
+      "review": 108,
       "pending": 0,
       "outside": 0,
-      "bytes": 0
+      "bytes": 717690
     },
     "heartgold-soulsilver": {
       "total": 124,
@@ -455,13 +455,13 @@
     },
     "hs-unleashed": {
       "total": 96,
-      "hd": 95,
+      "hd": 96,
       "originalFull": 0,
       "smallerSource": 0,
-      "review": 1,
+      "review": 0,
       "pending": 0,
       "outside": 0,
-      "bytes": 21495390
+      "bytes": 21884986
     },
     "hs-undaunted": {
       "total": 91,
@@ -535,13 +535,13 @@
     },
     "black-white-dark-explorers": {
       "total": 111,
-      "hd": 110,
+      "hd": 111,
       "originalFull": 0,
-      "smallerSource": 1,
+      "smallerSource": 0,
       "review": 0,
       "pending": 0,
       "outside": 0,
-      "bytes": 19957204
+      "bytes": 20122666
     },
     "black-white-dragons-exalted": {
       "total": 128,

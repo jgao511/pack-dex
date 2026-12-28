@@ -5,19 +5,28 @@ import { createHash } from "node:crypto";
 import { appendFile, copyFile, mkdir, mkdtemp, readFile, rm, rmdir, writeFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
+import { constants, setPriority } from "node:os";
 import { setTimeout as wait } from "node:timers/promises";
 import sharp from "sharp";
 import { activeSets } from "../../src/data/sets.js";
+import { reviews, checkPrinting } from "../hd-catalog/reviewed.mjs";
+import { catalog } from "../hd-catalog/catalog.mjs";
 
 const flags = process.argv.slice(2);
 const pilot = flags.includes("--pilot");
+const reviewed = flags.includes("--reviewed");
+assert(!(pilot && reviewed));
+if (reviewed) {
+  setPriority(0, constants.priority.PRIORITY_BELOW_NORMAL);
+  sharp.concurrency(1);
+}
 const watch = flags.includes("--watch");
 const upload = flags.includes("--upload");
 assert(!(watch && flags.includes("--recheck")), "Use --recheck in a single pass");
 const root = resolve(".hd-local/release");
 const endpoint = upload ? process.env.PACKDEX_R2_ENDPOINT ||
   (await readFile(resolve(root, "endpoint.txt"), "utf8")).trim() : "";
-const input = resolve(pilot ? ".hd-local/hd" : ".hd-local/catalog/hd");
+const input = resolve(reviewed ? ".hd-local/catalog/reviewed" : pilot ? ".hd-local/hd" : ".hd-local/catalog/hd");
 const log = resolve(root, "verified.jsonl");
 const assets = "https://assets.pack-dex.com/hd/v1/";
 if (upload) assert(/^https:\/\/[a-f0-9]{32}\.r2\.cloudflarestorage\.com$/.test(endpoint));
@@ -35,6 +44,15 @@ try {
 
 async function candidates() {
   const rows = [];
+  if (reviewed) {
+    const cards = new Map((await catalog()).map(c => [c.id, c]));
+    for (const review of reviews.values()) {
+      checkPrinting(review, cards.get(review.id));
+      const { id, file, setId } = review;
+      if (!verified.has(file) || flags.includes("--recheck")) rows.push({ id, file, setId });
+    }
+    return rows;
+  }
   for (const [setId, ids] of known) {
     if (pilot && setId !== "151") continue;
     let manifest;
@@ -79,6 +97,10 @@ async function check(row) {
       assert.equal(sha(body), row.hash);
       const meta = await sharp(body).metadata();
       assert(meta.format === "webp" && meta.width >= 600 && meta.height >= 800, "undersized HD image");
+      if (reviewed) {
+        const expected = reviews.get(row.id);
+        assert(meta.width === expected.width && meta.height === expected.height && body.length === expected.bytes, row.id);
+      }
       await sharp(body, { failOn: "warning" }).raw().toBuffer();
       return { ...row, width: meta.width, height: meta.height, bytes: body.length,
         time: new Date().toISOString() };
@@ -94,13 +116,14 @@ async function publish(batch) {
   await pool(batch, 6, async row => {
     const original = resolve(input, row.file);
     row.hash = sha(await readFile(original));
+    if (reviewed) assert.equal(row.hash, reviews.get(row.id).webpHash, row.id);
     assert.equal(row.file, stem(row.id) + "-" + row.hash.slice(0, 16) + ".webp");
     if (upload) await copyFile(original, resolve(queue, row.file));
   });
   if (upload) await sync(queue);
   const problems = [];
   let writes = Promise.resolve();
-  await pool(batch, 8, async row => {
+  await pool(batch, reviewed ? 2 : 8, async row => {
     try {
       const result = await check(row);
       writes = writes.then(() => appendFile(log, JSON.stringify(result) + "\n"));
