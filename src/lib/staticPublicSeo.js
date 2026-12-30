@@ -18,7 +18,7 @@ export const PUBLIC_PAGE_SEO = Object.freeze({
       "Discover PackDex, a free fan-made Pokémon TCG simulator and collector companion for virtual pack opening, set exploration, wishlists, and collection tracking.",
   },
   install: {
-    image: "/install/packdex-packs-v1.jpg",
+    image: "/install/packdex-search-v1.jpg",
     title: "Download PackDex for iPhone | PackDex",
     description:
       "Download PackDex for iPhone to explore Pokémon TCG sets, discover cards, open virtual packs, and build your digital collection.",
@@ -86,7 +86,7 @@ export function createSeoDescriptor({
       image: `${PACKDEX_SITE_ORIGIN}${image}`,
     }),
     twitter: Object.freeze({
-      card: "summary",
+      card: canonicalPath === "/install" ? "summary_large_image" : "summary",
       title: title || DEFAULT_TITLE,
       description: description || DEFAULT_DESCRIPTION,
       image: `${PACKDEX_SITE_ORIGIN}${image}`,
