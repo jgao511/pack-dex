@@ -224,7 +224,7 @@ more pack.</h1>
               <a class="install-app-store" href="${appStoreUrl}" aria-label="Download PackDex on the App Store">
                 <img src="/install/hero/badge.svg" width="120" height="40" alt="Download on the App Store" />
               </a>
-              <a class="install-watch" href="/install/hero/trailer.mp4">
+              <a class="install-watch" href="https://www.youtube.com/watch?v=MpbxXqtDNzM" target="_blank" rel="noopener noreferrer">
                 <span class="install-play">
                   <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4 3Q4 1 6 2L18 9Q19.6 10 18 11L6 18Q4 19 4 17Z" /></svg>
                 </span>

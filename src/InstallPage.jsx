@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import "./install.css";
 import { getStaticPublicSeoDescriptor } from "./lib/staticPublicSeo.js";
 import useSeoMetadata from "./lib/useSeoMetadata.js";
 
 const APP_STORE_URL = "https://apps.apple.com/us/app/packdex/id6802345131";
 const WEB_URL = "https://www.pack-dex.com";
-const TRAILER_URL = "/install/hero/trailer.mp4";
+const TRAILER_URL = "https://www.youtube.com/watch?v=MpbxXqtDNzM";
 const INSTALL_METADATA = getStaticPublicSeoDescriptor("/install");
 
 const previews = [
@@ -19,63 +19,15 @@ const previews = [
 ];
 
 function Trailer() {
-  const dialog = useRef(null);
-  const video = useRef(null);
-
-  function openTrailer() {
-    if (!dialog.current.showModal) {
-      window.location.assign(TRAILER_URL);
-      return;
-    }
-    dialog.current.showModal();
-    // Leave native controls available if the browser requires a second tap.
-    video.current.play().catch(() => {});
-  }
-
-  function stopTrailer() {
-    video.current.pause();
-    video.current.currentTime = 0;
-  }
-
   return (
-    <>
-      <button type="button" className="install-watch" aria-haspopup="dialog" onClick={openTrailer}>
-        <span className="install-play">
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path fill="currentColor" d="M4 3Q4 1 6 2L18 9Q19.6 10 18 11L6 18Q4 19 4 17Z" />
-          </svg>
-        </span>
-        Watch trailer
-      </button>
-      <dialog
-        ref={dialog}
-        className="install-trailer"
-        aria-label="PackDex trailer"
-        onClick={(event) => {
-          if (event.target === event.currentTarget) dialog.current.close();
-        }}
-        onClose={stopTrailer}
-      >
-        <button
-          type="button"
-          className="install-close"
-          aria-label="Close trailer"
-          onClick={() => dialog.current.close()}
-        >
-          <X size={21} aria-hidden="true" />
-        </button>
-        <video
-          ref={video}
-          controls
-          playsInline
-          preload="none"
-          aria-label="PackDex gameplay trailer"
-          src={TRAILER_URL}
-        >
-          <a href={TRAILER_URL}>Watch the PackDex trailer</a>
-        </video>
-      </dialog>
-    </>
+    <a className="install-watch" href={TRAILER_URL} target="_blank" rel="noopener noreferrer">
+      <span className="install-play">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path fill="currentColor" d="M4 3Q4 1 6 2L18 9Q19.6 10 18 11L6 18Q4 19 4 17Z" />
+        </svg>
+      </span>
+      Watch trailer
+    </a>
   );
 }
 
