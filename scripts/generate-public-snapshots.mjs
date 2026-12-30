@@ -13,6 +13,7 @@ import { getCardImageUrl, getSetPackArtUrl } from "../src/utils/assetUrls.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const defaultDist = path.join(repoRoot, "dist");
+const INSTALL_CSS = await fs.readFile(path.join(repoRoot, "src/install.css"), "utf8");
 
 const FAQ_ITEMS = Object.freeze([
   {
@@ -200,29 +201,66 @@ function renderInstallSnapshot() {
   const appStoreUrl = "https://apps.apple.com/us/app/packdex/id6802345131";
   const webUrl = "https://www.pack-dex.com";
 
-  return `<div class="public-snapshot public-snapshot--install" data-packdex-static-snapshot="${PUBLIC_ROUTE_PATHS.install}">
-    <header class="public-snapshot__header">
-      <a class="public-snapshot__brand" href="${webUrl}" aria-label="PackDex home">
-        <img src="/packdex-icon-192.png" width="40" height="40" alt="" />
-        <span>PackDex</span>
-      </a>
-    </header>
-    <main id="main-content" class="public-snapshot__main">
-      <section class="public-snapshot__hero">
-        <p class="public-snapshot__eyebrow">Now available</p>
-        <h1>Your Pokémon TCG collection, reimagined.</h1>
-        <p class="public-snapshot__lead">Explore sets, discover cards, open virtual packs, and build your collection.</p>
-        <p><a class="public-snapshot__cta" href="${appStoreUrl}">Download on the App Store</a></p>
-        <p>Available now on iPhone · <a href="${webUrl}">Continue on the Web</a></p>
+  return `<div class="install-site public-snapshot--install" data-packdex-static-snapshot="${PUBLIC_ROUTE_PATHS.install}">
+    <a class="install-skip-link" href="#install-main">Skip to content</a>
+    <main id="install-main">
+      <section class="install-hero" aria-labelledby="install-title">
+        <header class="install-nav">
+          <a class="install-brand" href="${webUrl}" aria-label="PackDex home">
+            <img src="/install/hero/mark.webp" width="170" height="170" alt="" />
+            <span>Pack<strong>Dex</strong></span>
+          </a>
+          <a class="install-web-link" href="${webUrl}">
+            Play on the web
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
+        </header>
+        <div class="install-intro">
+          <div class="install-copy">
+            <h1 class="install-snapshot-title" id="install-title">Just one
+more pack.</h1>
+            <p>Open virtual packs from 130+ English Pokémon TCG sets. Build your binder and trade with friends.</p>
+            <div class="install-actions">
+              <a class="install-app-store" href="${appStoreUrl}" aria-label="Download PackDex on the App Store">
+                <img src="/install/hero/badge.svg" width="120" height="40" alt="Download on the App Store" />
+              </a>
+              <a class="install-watch" href="/install/hero/trailer.mp4">
+                <span class="install-play">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4 3Q4 1 6 2L18 9Q19.6 10 18 11L6 18Q4 19 4 17Z" /></svg>
+                </span>
+                Watch trailer
+              </a>
+            </div>
+          </div>
+          <figure class="install-stage">
+            <div class="install-card install-left">
+              <img src="/install/hero/left.webp" alt="Umbreon ex" width="660" height="922" />
+            </div>
+            <div class="install-card install-right">
+              <img src="/install/hero/right.webp" alt="Gengar VMAX" width="734" height="1024" />
+            </div>
+            <div class="install-device">
+              <div class="install-glass">
+                <img src="/install/hero/phone.webp" alt="A Charizard ex reveal in the PackDex 151 opening screen" width="942" height="2041" fetchpriority="high" />
+              </div>
+            </div>
+          </figure>
+        </div>
       </section>
-      <section class="public-snapshot__section">
-        <h2>Meet your new favorite way to collect.</h2>
-        <p>Explore Pokémon TCG sets across eras, discover Pokémon and their card appearances, open virtual booster packs, build a digital collection, and save favorite cards to your wishlist.</p>
-        <img src="/install/explore.webp" width="520" height="1127" alt="PackDex Explore screen featuring Pokémon, sets, and eras" loading="lazy" />
+      <section class="install-gallery" aria-labelledby="preview-title">
+        <div class="install-heading"><h2 id="preview-title">Inside PackDex</h2></div>
+        <div class="install-reel" role="region" aria-label="App screenshots" tabindex="0">
+          <img src="/install/hero/slide0.webp" width="640" height="1391" loading="lazy" alt="Opening a virtual Pokémon 151 pack and revealing Charizard ex" />
+          <img src="/install/hero/slide1.webp" width="640" height="1391" loading="lazy" alt="Browse English Pokémon TCG sets by era" />
+          <img src="/install/hero/slide2.webp" width="640" height="1391" loading="lazy" alt="Organize favorite cards in a digital binder" />
+          <img src="/install/hero/slide3.webp" width="640" height="1391" loading="lazy" alt="Explore Pokémon, featured sets, and TCG history" />
+          <img src="/install/hero/slide4.webp" width="640" height="1391" loading="lazy" alt="Find every card featuring a particular Pokémon" />
+          <img src="/install/hero/slide5.webp" width="640" height="1391" loading="lazy" alt="Track collection progress in Prismatic Evolutions" />
+        </div>
       </section>
     </main>
-    <footer class="public-snapshot__footer">
-      <p><strong>PackDex</strong> · <a href="${webUrl}">pack-dex.com</a></p>
+    <footer class="install-footer">
+      <a href="${webUrl}">pack-dex.com</a>
       <p>PackDex is an unofficial, fan-made Pokémon TCG companion and is not affiliated with or endorsed by Nintendo, Creatures, GAME FREAK, or The Pokémon Company. Pokémon names, imagery, and related trademarks belong to their respective owners.</p>
     </footer>
   </div>`;
@@ -527,6 +565,9 @@ export function renderSnapshotHtml(template, pathname, bodyMarkup) {
   }
   if (!html.includes("data-packdex-product-snapshot-style")) {
     html = html.replace("</head>", `    ${PRODUCT_SNAPSHOT_STYLE}\n  </head>`);
+  }
+  if (pathname === PUBLIC_ROUTE_PATHS.install && !html.includes("data-packdex-install-style")) {
+    html = html.replace("</head>", `    <style data-packdex-install-style>${INSTALL_CSS}</style>\n  </head>`);
   }
   const rootPattern = /<div\s+id=["']root["']\s*><\/div>/i;
   if (!rootPattern.test(html)) throw new Error("Built desktop entry is missing an empty #root container");

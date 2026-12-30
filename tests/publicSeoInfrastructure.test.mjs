@@ -297,7 +297,9 @@ test("public crawl snapshots expose substantive visible content and normal set l
   assert.doesNotMatch(welcome, /display\s*:\s*none/i);
 
   const install = renderInstallSnapshot();
-  assert.match(install, /Your Pokémon TCG collection, reimagined\./);
+  assert.match(install, /Just one\s+more pack\./);
+  assert.match(install, /Gengar VMAX/);
+  assert.match(install, /Watch trailer/);
   assert.match(install, /href="https:\/\/apps\.apple\.com\/us\/app\/packdex\/id6802345131"/);
   assert.match(install, /href="https:\/\/www\.pack-dex\.com"/);
   assert.match(install, /Download on the App Store/);
